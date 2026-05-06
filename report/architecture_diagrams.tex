@@ -1,0 +1,395 @@
+% Hybrid IDS Platform - Architecture Diagrams
+% Standalone document with all architecture visualizations
+
+\documentclass[12pt,a4paper,landscape]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{graphicx}
+
+\usetikzlibrary{shapes.geometric, arrows, positioning, fit, backgrounds, shadows, calc}
+
+\geometry{
+    a4paper,
+    landscape,
+    left=1cm,
+    right=1cm,
+    top=2cm,
+    bottom=2cm
+}
+
+% Colors
+\definecolor{primaryblue}{RGB}{0,102,204}
+\definecolor{secondarygreen}{RGB}{0,153,76}
+\definecolor{accentorange}{RGB}{255,102,0}
+\definecolor{darkgray}{RGB}{64,64,64}
+
+\title{Hybrid IDS Platform\\Architecture Diagrams}
+\author{}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\clearpage
+
+% ==================================
+% DIAGRAM 1: SIMPLIFIED OVERVIEW
+% ==================================
+\begin{center}
+\section*{1. Simplified System Overview}
+
+\begin{tikzpicture}[
+    node distance=2cm,
+    box/.style={rectangle, draw, fill=blue!20, text width=10em, text centered, rounded corners, minimum height=4em, drop shadow, font=\Large\bfseries},
+    arrow/.style={->, >=stealth, very thick, line width=2pt}
+]
+
+% Three main components
+\node[box, fill=green!30] (detect) {DETECTION\\Suricata NIDS};
+\node[box, fill=blue!30, right=4cm of detect] (process) {PROCESSING\\Wazuh SIEM};
+\node[box, fill=orange!30, right=4cm of process] (view) {VISUALIZATION\\Dashboard};
+
+% Arrows
+\draw[arrow, red] (detect) -- node[above, font=\large] {Network Alerts} (process);
+\draw[arrow, blue] (process) -- node[above, font=\large] {Security Events} (view);
+
+% Labels
+\node[below=0.5cm of detect, font=\large] {Network Traffic};
+\node[below=0.5cm of process, font=\large] {Rule Engine};
+\node[below=0.5cm of view, font=\large] {Security Analyst};
+
+\end{tikzpicture}
+\end{center}
+
+\clearpage
+
+% ==================================
+% DIAGRAM 2: DETAILED ARCHITECTURE
+% ==================================
+\begin{center}
+\section*{2. Detailed System Architecture}
+
+\begin{tikzpicture}[
+    node distance=1.5cm and 2cm,
+    box/.style={rectangle, draw, fill=blue!10, text width=7em, text centered, rounded corners, minimum height=3em, drop shadow, font=\bfseries},
+    bigbox/.style={rectangle, draw, fill=green!10, text width=8em, text centered, rounded corners, minimum height=4em, drop shadow, font=\Large\bfseries},
+    arrow/.style={->, >=stealth, thick, line width=1.5pt}
+]
+
+% Detection Layer
+\node[bigbox, fill=green!20] (suricata) {Suricata\\NIDS};
+\node[box, below=1cm of suricata] (network) {Network\\Traffic};
+
+% Processing Layer
+\node[bigbox, right=3cm of suricata, fill=blue!20] (wazuh) {Wazuh\\Manager};
+\node[box, below=1cm of wazuh] (agents) {Wazuh\\Agents};
+
+% Storage Layer
+\node[bigbox, right=3cm of wazuh, fill=orange!20] (indexer) {Wazuh\\Indexer};
+\node[box, below=1cm of indexer] (storage) {Data\\Storage};
+
+% Presentation Layer
+\node[bigbox, above=2cm of indexer, fill=purple!20] (dashboard) {Wazuh\\Dashboard};
+\node[box, right=2cm of dashboard] (analyst) {Security\\Analyst};
+
+% Arrows with labels
+\draw[arrow, red] (network) -> (suricata);
+\draw[arrow, blue] (suricata) -> node[above] {\small Alerts} (wazuh);
+\draw[arrow, blue] (agents) -> (wazuh);
+\draw[arrow, green] (wazuh) -> node[above] {\small Events} (indexer);
+\draw[arrow] (indexer) -> (storage);
+\draw[arrow] (indexer) -> (dashboard);
+\draw[arrow] (dashboard) -> (analyst);
+
+% Background boxes for layers
+\begin{scope}[on background layer]
+\node[draw=green!50, thick, dashed, fit=(suricata)(network), inner sep=0.5cm, label=above:\textbf{\Large Detection Layer}] {};
+\node[draw=blue!50, thick, dashed, fit=(wazuh)(agents), inner sep=0.5cm, label=above:\textbf{\Large Processing Layer}] {};
+\node[draw=orange!50, thick, dashed, fit=(indexer)(storage)(dashboard), inner sep=0.5cm, label=above:\textbf{\Large Storage \& Presentation}] {};
+\end{scope}
+
+\end{tikzpicture}
+\end{center}
+
+\clearpage
+
+% ==================================
+% DIAGRAM 3: NETWORK TOPOLOGY
+% ==================================
+\begin{center}
+\section*{3. Network Topology}
+
+\begin{tikzpicture}[
+    node distance=1.8cm,
+    server/.style={rectangle, draw, fill=blue!20, text width=8em, text centered, rounded corners, minimum height=3em, font=\bfseries},
+    attacker/.style={rectangle, draw, fill=red!30, text width=8em, text centered, rounded corners, minimum height=3em, font=\bfseries},
+    victim/.style={rectangle, draw, fill=orange!30, text width=8em, text centered, rounded corners, minimum height=3em, font=\bfseries},
+    monitor/.style={rectangle, draw, fill=green!30, text width=8em, text centered, rounded corners, minimum height=3em, font=\bfseries},
+    network/.style={rectangle, draw=blue, very thick, dashed, inner sep=0.6cm}
+]
+
+% Network Box
+\node[network, text width=14cm, minimum height=10cm] (net) {};
+\node[above=0.2cm of net.north, font=\Huge\bfseries] {IDS Network: 192.168.2.0/24};
+
+% Monitoring Stack (left side)
+\node[server] (indexer) at (-4,3) {Wazuh Indexer\\192.168.2.2:9200};
+\node[server] (manager) at (-4,0.5) {Wazuh Manager\\192.168.2.3:1514};
+\node[server] (dashboard) at (-4,-2) {Wazuh Dashboard\\192.168.2.4:443};
+
+% Test Environment (right side)
+\node[victim] (metasploit) at (4,2.5) {Metasploitable\\(Victim)\\192.168.2.10};
+\node[attacker] (kali) at (4,0) {Kali Linux\\(Attacker)\\192.168.2.100};
+\node[server] (web) at (4,-2.5) {Web Server\\(Agent)\\192.168.2.20};
+
+% Suricata monitoring (bottom)
+\node[monitor] (suricata) at (0,-4.5) {Suricata NIDS\\Host Network Mode\\Monitors All Traffic};
+
+% Connections
+\draw[->, very thick, red] (kali) -- node[right] {\large\bfseries Attacks} (metasploit);
+\draw[->, very thick, blue] (suricata) -- node[above, sloped] {\large Alerts} (manager);
+\draw[->, thick] (manager) -- (indexer);
+\draw[->, thick] (indexer) -- (dashboard);
+\draw[->, thick, dashed] (web) -- (manager);
+
+% Network monitoring indicator
+\draw[<->, very thick, green, dashed] (suricata.north) -- (0,1);
+
+\end{tikzpicture}
+\end{center}
+
+\clearpage
+
+% ==================================
+% DIAGRAM 4: DATA FLOW
+% ==================================
+\begin{center}
+\section*{4. Security Event Data Flow}
+
+\begin{tikzpicture}[
+    node distance=2cm,
+    process/.style={rectangle, draw, fill=blue!15, text width=10em, text centered, rounded corners, minimum height=3.5em, drop shadow, font=\Large\bfseries},
+    data/.style={cylinder, draw, fill=yellow!20, text width=8em, text centered, minimum height=3em, aspect=0.3, font=\Large\bfseries},
+    decision/.style={diamond, draw, fill=orange!20, text width=6em, text centered, minimum height=4em, aspect=2, font=\Large\bfseries},
+    arrow/.style={->, >=stealth, very thick, line width=2pt}
+]
+
+% Flow stages
+\node[process, fill=red!20] (traffic) {Network\\Traffic};
+\node[process, below=2cm of traffic, fill=green!20] (suricata) {Suricata\\Detection};
+\node[data, below=2cm of suricata] (evejson) {eve.json\\Log File};
+\node[process, below=2cm of evejson, fill=blue!20] (wazuh) {Wazuh\\Processing};
+\node[decision, below=2cm of wazuh] (rules) {Rule\\Match?};
+\node[process, below left=2cm of rules, fill=green!20] (alert) {Generate\\Alert};
+\node[process, below right=2cm of rules, fill=gray!20] (discard) {Discard\\Event};
+\node[data, below=2cm of alert] (indexer) {Wazuh\\Indexer};
+\node[process, below=2cm of indexer, fill=purple!20] (dashboard) {Dashboard\\Display};
+
+% Arrows with timing
+\draw[arrow] (traffic) -> node[right, font=\large] {Real-time} (suricata);
+\draw[arrow] (suricata) -> node[right, font=\large] {<1 sec} (evejson);
+\draw[arrow] (evejson) -> node[right, font=\large] {Volume mount} (wazuh);
+\draw[arrow] (wazuh) -> node[right, font=\large] {2-5 sec} (rules);
+\draw[arrow] (rules) -> node[left, near start, font=\large] {YES} (alert);
+\draw[arrow] (rules) -> node[right, near start, font=\large] {NO} (discard);
+\draw[arrow] (alert) -> node[right, font=\large] {3-8 sec} (indexer);
+\draw[arrow] (indexer) -> node[right, font=\large] {Instant} (dashboard);
+
+% Total time indicator
+\draw[<->, very thick, red] (traffic.east) -- ++(3,0) |- (dashboard.east);
+\node[right, font=\LARGE\bfseries] at (14,-8) {Total: 5-10 seconds};
+
+\end{tikzpicture}
+\end{center}
+
+\clearpage
+
+% ==================================
+% DIAGRAM 5: COMPONENT INTERACTION
+% ==================================
+\begin{center}
+\section*{5. Component Interaction Diagram}
+
+\begin{tikzpicture}[
+    node distance=1.5cm and 2.5cm,
+    component/.style={rectangle, draw, fill=blue!15, text width=8em, text centered, rounded corners, minimum height=3em, drop shadow, font=\bfseries},
+    arrow/.style={->, >=stealth, thick, line width=1.5pt}
+]
+
+% External threats
+\node[component, fill=red!30] (threats) {Network\\Threats};
+
+% Detection
+\node[component, fill=green!30, right=3cm of threats] (suricata) {Suricata\\NIDS};
+
+% Processing
+\node[component, fill=blue!30, right=3cm of suricata] (manager) {Wazuh\\Manager};
+
+% Agents
+\node[component, fill=blue!20, below=2cm of manager] (agent1) {Web\\Server\\Agent};
+\node[component, below=0.8cm of agent1] (agent2) {DB\\Server\\Agent};
+\node[component, below=0.8cm of agent2] (agent3) {File\\Server\\Agent};
+
+% Storage
+\node[component, fill=orange!30, right=3cm of manager] (indexer) {Wazuh\\Indexer};
+
+% Visualization
+\node[component, fill=purple!30, below=2cm of indexer] (dashboard) {Wazuh\\Dashboard};
+
+% Analyst
+\node[component, fill=yellow!30, right=3cm of dashboard] (analyst) {Security\\Analyst};
+
+% Connections with protocols
+\draw[arrow, red] (threats) -> node[above, font=\small] {Network Traffic} (suricata);
+\draw[arrow, blue] (suricata) -> node[above, font=\small] {JSON Logs} (manager);
+\draw[arrow] (agent1) -> node[left, font=\small] {Syslog} (manager);
+\draw[arrow] (agent2) -> node[left, font=\small] {Logs} (manager);
+\draw[arrow] (agent3) -> node[left, font=\small] {Events} (manager);
+\draw[arrow, green] (manager) -> node[above, font=\small] {HTTPS} (indexer);
+\draw[arrow] (indexer) -> node[right, font=\small] {REST API} (dashboard);
+\draw[arrow] (dashboard) -> node[above, font=\small] {HTTPS:443} (analyst);
+
+\end{tikzpicture}
+\end{center}
+
+\clearpage
+
+% ==================================
+% DIAGRAM 6: THREE-LAYER MODEL
+% ==================================
+\begin{center}
+\section*{6. Three-Layer Architecture Model}
+
+\begin{tikzpicture}[
+    layer/.style={rectangle, draw, fill=blue!10, text width=16cm, minimum height=3.5cm, rounded corners, drop shadow},
+    arrow/.style={<->, >=stealth, very thick, line width=3pt}
+]
+
+% Layers
+\node[layer, fill=green!20] (detection) at (0,8) {
+    \parbox{15cm}{\centering
+    \textbf{\Huge Layer 1: Detection \& Collection}\\[0.3cm]
+    \Large Suricata NIDS • Wazuh Agents • Log Sources • Network Sensors
+    }
+};
+
+\node[layer, fill=blue!20] (processing) at (0,4) {
+    \parbox{15cm}{\centering
+    \textbf{\Huge Layer 2: Processing \& Analysis}\\[0.3cm]
+    \Large Wazuh Manager • Rule Engine • Event Correlation • Decoders
+    }
+};
+
+\node[layer, fill=orange!20] (storage) at (0,0) {
+    \parbox{15cm}{\centering
+    \textbf{\Huge Layer 3: Storage \& Visualization}\\[0.3cm]
+    \Large Wazuh Indexer (OpenSearch) • Dashboard • Reports • APIs
+    }
+};
+
+% Arrows between layers
+\draw[arrow, red] (detection.south) -- node[right, font=\LARGE] {Raw Events} (processing.north);
+\draw[arrow, blue] (processing.south) -- node[right, font=\LARGE] {Processed Alerts} (storage.north);
+
+\end{tikzpicture}
+\end{center}
+
+\clearpage
+
+% ==================================
+% DIAGRAM 7: ATTACK DETECTION FLOW
+% ==================================
+\begin{center}
+\section*{7. Attack Detection and Response Flow}
+
+\begin{tikzpicture}[
+    node distance=2.5cm,
+    stage/.style={rectangle, draw, fill=blue!20, text width=10em, text centered, rounded corners, minimum height=3em, drop shadow, font=\Large\bfseries},
+    arrow/.style={->, >=stealth, very thick, line width=2pt}
+]
+
+% Stages
+\node[stage, fill=red!30] (attack) {1. Attack\\Launched};
+\node[stage, fill=orange!30, right=3cm of attack] (detect) {2. Detection\\By Suricata};
+\node[stage, fill=yellow!30, right=3cm of detect] (process) {3. Processing\\By Wazuh};
+\node[stage, fill=green!30, right=3cm of process] (alert) {4. Alert\\Generated};
+\node[stage, fill=blue!30, below=2cm of alert] (index) {5. Indexed\\In OpenSearch};
+\node[stage, fill=purple!30, left=3cm of index] (display) {6. Dashboard\\Display};
+\node[stage, fill=cyan!30, left=3cm of display] (investigate) {7. Investigation\\By Analyst};
+\node[stage, fill=lime!30, left=3cm of investigate] (respond) {8. Response\\Action};
+
+% Forward flow
+\draw[arrow] (attack) -> (detect);
+\draw[arrow] (detect) -> (process);
+\draw[arrow] (process) -> (alert);
+\draw[arrow] (alert) -> (index);
+\draw[arrow] (index) -> (display);
+\draw[arrow] (display) -> (investigate);
+\draw[arrow] (investigate) -> (respond);
+
+% Timeline labels
+\node[below=0.3cm of attack, font=\large] {T+0s};
+\node[below=0.3cm of detect, font=\large] {T+1s};
+\node[below=0.3cm of process, font=\large] {T+3s};
+\node[below=0.3cm of alert, font=\large] {T+5s};
+\node[above=0.3cm of index, font=\large] {T+8s};
+\node[above=0.3cm of display, font=\large] {T+10s};
+
+\end{tikzpicture}
+\end{center}
+
+\clearpage
+
+% ==================================
+% DIAGRAM 8: DEPLOYMENT ARCHITECTURE
+% ==================================
+\begin{center}
+\section*{8. Container Deployment Architecture}
+
+\begin{tikzpicture}[
+    node distance=1.2cm and 1.5cm,
+    container/.style={rectangle, draw, fill=blue!15, text width=7em, text centered, rounded corners, minimum height=2.5em, font=\small\bfseries},
+    volume/.style={cylinder, draw, fill=yellow!20, text width=6em, text centered, minimum height=2em, aspect=0.25, font=\small\bfseries}
+]
+
+% Docker Host Box
+\node[draw, thick, minimum width=18cm, minimum height=12cm] (docker) {};
+\node[above=0.1cm of docker.north, font=\LARGE\bfseries] {Docker Host};
+
+% Containers - Top row
+\node[container] (indexer) at (-5,4) {wazuh-\\indexer};
+\node[container] (manager) at (-5,2) {wazuh-\\manager};
+\node[container] (dashboard) at (-5,0) {wazuh-\\dashboard};
+\node[container] (suricata) at (-5,-2) {suricata-\\nids};
+
+% Containers - Middle row
+\node[container, fill=orange!20] (meta) at (0,3) {victim-\\metasploitable};
+\node[container, fill=red!20] (kali) at (0,1) {attacker-\\kali};
+\node[container] (web) at (0,-1) {agent-\\web-server};
+\node[container] (db) at (0,-3) {agent-\\db-server};
+
+% Volumes - Right side
+\node[volume] (vol1) at (5,3.5) {wazuh-\\indexer-data};
+\node[volume] (vol2) at (5,2) {wazuh-\\manager-logs};
+\node[volume] (vol3) at (5,0.5) {suricata-\\logs};
+\node[volume] (vol4) at (5,-1) {wazuh-\\dashboard};
+
+% Network
+\node[draw, dashed, thick, minimum width=16cm, minimum height=10cm] at (0,0.5) {};
+\node[font=\large\bfseries] at (0,-5.5) {Bridge Network: 192.168.2.0/24};
+
+% Connections
+\draw[->, thick] (indexer) -- (vol1);
+\draw[->, thick] (manager) -- (vol2);
+\draw[->, thick] (suricata) -- (vol3);
+\draw[->, thick] (dashboard) -- (vol4);
+
+\end{tikzpicture}
+\end{center}
+
+\end{document}

@@ -1,0 +1,237 @@
+version: '3.8'
+
+services:
+  # Wazuh Manager
+  wazuh-manager:
+    image: wazuh/wazuh-manager:4.7.0
+    hostname: wazuh-manager
+    container_name: wazuh-manager
+    restart: always
+    ports:
+      - "1514:1514"
+      - "1515:1515"
+      - "514:514/udp"
+      - "55000:55000"
+    environment:
+      - INDEXER_URL=https://wazuh-indexer:9200
+      - INDEXER_USERNAME=admin
+      - INDEXER_PASSWORD=admin
+      - FILEBEAT_SSL_VERIFICATION_MODE=none
+      - SSL_CERTIFICATE_AUTHORITIES=/etc/ssl/root-ca.pem
+      - SSL_CERTIFICATE=/etc/ssl/filebeat.pem
+      - SSL_KEY=/etc/ssl/filebeat-key.pem
+      - API_USERNAME=wazuh-wui
+      - API_PASSWORD=MyS3cr37P450r.*-
+    volumes:
+      - wazuh-manager-config:/var/ossec/etc
+      - wazuh-manager-logs:/var/ossec/logs
+      - wazuh-manager-queue:/var/ossec/queue
+      - wazuh-manager-data:/var/ossec/data
+      - ./wazuh/certs/root-ca.pem:/etc/ssl/root-ca.pem:ro
+      - ./wazuh/certs/filebeat.pem:/etc/ssl/filebeat.pem:ro
+      - ./wazuh/certs/filebeat-key.pem:/etc/ssl/filebeat-key.pem:ro
+      - suricata-logs:/var/log/suricata:ro
+      - ./wazuh/wazuh-manager/rules:/var/ossec/etc/rules
+    networks:
+      - ids-network
+
+  # Wazuh Indexer
+  wazuh-indexer:
+    image: wazuh/wazuh-indexer:4.7.0
+    hostname: wazuh-indexer
+    container_name: wazuh-indexer
+    restart: always
+    ports:
+      - "9200:9200"
+    environment:
+      - "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m"
+      - "bootstrap.memory_lock=true"
+      - "discovery.type=single-node"
+      - "network.host=0.0.0.0"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - wazuh-indexer-data:/var/lib/wazuh-indexer
+      - ./wazuh/wazuh-indexer/opensearch.yml:/usr/share/wazuh-indexer/opensearch.yml:ro
+      - ./wazuh/certs/root-ca.pem:/usr/share/wazuh-indexer/certs/root-ca.pem:ro
+      - ./wazuh/certs/indexer.pem:/usr/share/wazuh-indexer/certs/indexer.pem:ro
+      - ./wazuh/certs/indexer-key.pem:/usr/share/wazuh-indexer/certs/indexer-key.pem:ro
+      - ./wazuh/certs/admin.pem:/usr/share/wazuh-indexer/certs/admin.pem:ro
+      - ./wazuh/certs/admin-key.pem:/usr/share/wazuh-indexer/certs/admin-key.pem:ro
+    networks:
+      - ids-network
+
+  # Wazuh Dashboard
+  wazuh-dashboard:
+    image: wazuh/wazuh-dashboard:4.7.0
+    hostname: wazuh-dashboard
+    container_name: wazuh-dashboard
+    restart: always
+    ports:
+      - "443:5601"
+    environment:
+      - INDEXER_USERNAME=admin
+      - INDEXER_PASSWORD=admin
+      - WAZUH_API_URL=https://wazuh-manager
+      - API_USERNAME=wazuh-wui
+      - API_PASSWORD=MyS3cr37P450r.*-
+      - SERVER_SSL_ENABLED=true
+      - OPENSEARCH_HOSTS=https://wazuh-indexer:9200
+      - DASHBOARD_USERNAME=kibanaserver
+      - DASHBOARD_PASSWORD=kibanaserver
+    depends_on:
+      - wazuh-indexer
+      - wazuh-manager
+    volumes:
+      - wazuh-dashboard-config:/usr/share/wazuh-dashboard/config
+      - wazuh-dashboard-custom:/usr/share/wazuh-dashboard/plugins/wazuh/public/assets/custom
+      - ./wazuh/certs/root-ca.pem:/usr/share/wazuh-dashboard/certs/root-ca.pem:ro
+      - ./wazuh/certs/dashboard.pem:/usr/share/wazuh-dashboard/certs/dashboard.pem:ro
+      - ./wazuh/certs/dashboard-key.pem:/usr/share/wazuh-dashboard/certs/dashboard-key.pem:ro
+    networks:
+      - ids-network
+
+  # Suricata NIDS
+  suricata-nids:
+    build:
+      context: ./suricata
+      dockerfile: Dockerfile
+    container_name: suricata-nids
+    hostname: suricata-nids
+    restart: always
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_NICE
+      - NET_BROADCAST
+    privileged: true
+    environment:
+      - SURICATA_OPTIONS=--af-packet
+    volumes:
+      - ./suricata/suricata.yaml:/etc/suricata/suricata.yaml
+      - ./suricata/rules:/etc/suricata/rules
+      - suricata-logs:/var/log/suricata
+      - ./suricata/logs:/shared/logs
+    depends_on:
+      - wazuh-manager
+
+  # Metasploitable 2 (Victim)
+  metasploitable:
+    image: tleemcjr/metasploitable2
+    container_name: victim-metasploitable
+    hostname: metasploitable
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    privileged: true
+    networks:
+      ids-network:
+        ipv4_address: 192.168.2.10
+
+  # Kali Linux (Attacker)
+  kali-attacker:
+    image: kalilinux/kali-rolling
+    container_name: attacker-kali
+    hostname: kali-attacker
+    restart: always
+    stdin_open: true
+    tty: true
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - ./scripts:/scripts
+    networks:
+      ids-network:
+        ipv4_address: 192.168.2.100
+    command: /bin/bash -c "tail -f /dev/null"
+
+  # Ubuntu Web Server (Agent)
+  web-server:
+    image: ubuntu:22.04
+    container_name: agent-web-server
+    hostname: web-server
+    restart: always
+    stdin_open: true
+    tty: true
+    environment:
+      - WAZUH_MANAGER=wazuh-manager
+    volumes:
+      - ./scripts:/scripts
+      - web-server-logs:/var/log
+    networks:
+      ids-network:
+        ipv4_address: 192.168.2.20
+    depends_on:
+      - wazuh-manager
+    command: /bin/bash -c "apt-get update && apt-get install -y apache2 curl && service apache2 start && tail -f /dev/null"
+
+  # Ubuntu Database Server (Agent)
+  db-server:
+    image: ubuntu:22.04
+    container_name: agent-db-server
+    hostname: db-server
+    restart: always
+    stdin_open: true
+    tty: true
+    environment:
+      - WAZUH_MANAGER=wazuh-manager
+      - MYSQL_ROOT_PASSWORD=rootpass123
+    volumes:
+      - ./scripts:/scripts
+      - db-server-logs:/var/log
+    networks:
+      ids-network:
+        ipv4_address: 192.168.2.21
+    depends_on:
+      - wazuh-manager
+    command: /bin/bash -c "apt-get update && apt-get install -y mysql-server curl && tail -f /dev/null"
+
+  # Ubuntu File Server (Agent)
+  file-server:
+    image: ubuntu:22.04
+    container_name: agent-file-server
+    hostname: file-server
+    restart: always
+    stdin_open: true
+    tty: true
+    environment:
+      - WAZUH_MANAGER=wazuh-manager
+    volumes:
+      - ./scripts:/scripts
+      - file-server-data:/data
+      - file-server-logs:/var/log
+    networks:
+      ids-network:
+        ipv4_address: 192.168.2.22
+    depends_on:
+      - wazuh-manager
+    command: /bin/bash -c "apt-get update && apt-get install -y openssh-server curl && service ssh start && tail -f /dev/null"
+
+networks:
+  ids-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.2.0/24
+          gateway: 192.168.2.1
+
+volumes:
+  wazuh-manager-config:
+  wazuh-manager-logs:
+  wazuh-manager-queue:
+  wazuh-manager-data:
+  wazuh-indexer-data:
+  wazuh-dashboard-config:
+  wazuh-dashboard-custom:
+  suricata-logs:
+  web-server-logs:
+  db-server-logs:
+  file-server-data:
+  file-server-logs:

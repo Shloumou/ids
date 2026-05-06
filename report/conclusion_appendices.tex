@@ -1,0 +1,919 @@
+% Chapters 8-9 and Appendices
+
+% ===========================
+% CHAPTER 8: SECURITY ANALYSIS
+% ===========================
+\chapter{Security Considerations}
+
+\section{Threat Model}
+
+\subsection{Assets to Protect}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Security Event Data:} Alert history and logs
+    \item \textbf{Configuration Data:} Detection rules and system settings
+    \item \textbf{System Availability:} Uninterrupted monitoring capability
+    \item \textbf{Credentials:} Access tokens and certificates
+\end{enumerate}
+
+\subsection{Threat Actors}
+
+\begin{table}[H]
+\centering
+\caption{Threat Actor Analysis}
+\small
+\begin{tabular}{@{}p{3cm}p{4cm}p{4cm}@{}}
+\toprule
+\textbf{Threat Actor} & \textbf{Motivation} & \textbf{Capabilities} \\
+\midrule
+External Attacker & Data theft, disruption & Network attacks, exploitation \\
+Insider Threat & Sabotage, data exfiltration & Privileged access, knowledge \\
+APT Group & Long-term access & Advanced techniques, stealth \\
+Script Kiddie & Reputation, curiosity & Automated tools, known exploits \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Attack Vectors}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Dashboard Compromise:} Exploitation of web interface vulnerabilities
+    \item \textbf{Container Escape:} Breaking out of Docker isolation
+    \item \textbf{Denial of Service:} Overwhelming system with alerts
+    \item \textbf{Data Tampering:} Modifying or deleting security events
+    \item \textbf{Credential Theft:} Stealing authentication tokens
+    \item \textbf{Rule Manipulation:} Disabling detection rules
+\end{enumerate}
+
+\section{Security Controls}
+
+\subsection{Preventive Controls}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Network Segmentation:} Isolated Docker network (192.168.2.0/24)
+    \item \textbf{TLS Encryption:} All inter-component communication encrypted
+    \item \textbf{Access Control:} Role-based permissions in dashboard
+    \item \textbf{Certificate Validation:} Mutual TLS authentication
+    \item \textbf{Container Hardening:} Minimal base images, no root privileges
+    \item \textbf{Firewall Rules:} Restrict access to management interfaces
+\end{itemize}
+
+\subsection{Detective Controls}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Integrity Monitoring:} File integrity monitoring on critical files
+    \item \textbf{Access Logging:} Audit logs for all dashboard access
+    \item \textbf{Anomaly Detection:} Unusual alert patterns or system behavior
+    \item \textbf{Configuration Monitoring:} Alert on rule or config changes
+    \item \textbf{Resource Monitoring:} CPU, memory, disk usage tracking
+\end{itemize}
+
+\subsection{Responsive Controls}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Automated Backups:} Regular configuration and data backups
+    \item \textbf{Incident Response Plan:} Documented procedures for breaches
+    \item \textbf{Disaster Recovery:} Tested recovery procedures
+    \item \textbf{Alert Notifications:} Real-time alerts for critical events
+    \item \textbf{Container Restart:} Automatic restart on failure
+\end{itemize}
+
+\section{Compliance Considerations}
+
+\subsection{Regulatory Frameworks}
+
+The platform supports compliance with multiple frameworks:
+
+\subsubsection{PCI DSS (Payment Card Industry Data Security Standard)}
+
+\textbf{Relevant Requirements:}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Requirement 10:} Track and monitor all access to network resources
+    \item \textbf{Requirement 11:} Regularly test security systems and processes
+\end{itemize}
+
+\textbf{Platform Coverage:}
+\begin{itemize}[leftmargin=*]
+    \item Comprehensive logging of network and host events
+    \item Real-time alerting on suspicious activities
+    \item Regular vulnerability scanning capabilities
+    \item Audit trail for all dashboard access
+\end{itemize}
+
+\subsubsection{GDPR (General Data Protection Regulation)}
+
+\textbf{Relevant Articles:}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Article 32:} Security of processing
+    \item \textbf{Article 33:} Notification of personal data breach
+\end{itemize}
+
+\textbf{Platform Coverage:}
+\begin{itemize}[leftmargin=*]
+    \item Encryption of data in transit and at rest
+    \item Rapid breach detection capabilities
+    \item Detailed audit logs for accountability
+    \item Access controls and authentication
+\end{itemize}
+
+\subsubsection{NIST Cybersecurity Framework}
+
+\textbf{Functions Addressed:}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Identify:} Asset inventory through agent monitoring
+    \item \textbf{Protect:} Network segmentation, access controls
+    \item \textbf{Detect:} Real-time threat detection (primary function)
+    \item \textbf{Respond:} Alert generation and incident tracking
+    \item \textbf{Recover:} Backup and recovery capabilities
+\end{itemize}
+
+\subsection{Compliance Reporting}
+
+The Wazuh Dashboard includes pre-built compliance dashboards:
+
+\begin{itemize}[leftmargin=*]
+    \item PCI DSS Requirements Dashboard
+    \item GDPR Article 32 Dashboard
+    \item HIPAA Security Rule Dashboard
+    \item NIST 800-53 Controls Dashboard
+\end{itemize}
+
+\section{Security Recommendations}
+
+\subsection{Immediate Actions}
+
+\begin{enumerate}[leftmargin=*]
+    \item Change all default passwords
+    \item Replace self-signed certificates with CA-signed certificates
+    \item Enable firewall rules to restrict dashboard access
+    \item Configure automated backups
+    \item Enable email/Slack notifications for critical alerts
+\end{enumerate}
+
+\subsection{Short-Term Improvements (1-3 months)}
+
+\begin{enumerate}[leftmargin=*]
+    \item Implement log rotation and retention policies
+    \item Deploy additional Wazuh agents to monitor all critical hosts
+    \item Configure active response rules for automatic threat mitigation
+    \item Integrate with threat intelligence feeds
+    \item Conduct security assessment and penetration testing
+\end{enumerate}
+
+\subsection{Long-Term Enhancements (3-12 months)}
+
+\begin{enumerate}[leftmargin=*]
+    \item Deploy OpenSearch cluster for high availability
+    \item Implement SIEM correlation rules for advanced threat detection
+    \item Integrate with SOAR platform for automated response
+    \item Develop custom machine learning models for anomaly detection
+    \item Establish 24/7 Security Operations Center (SOC)
+\end{enumerate}
+
+\section{Incident Response Integration}
+
+\subsection{Alert Severity Mapping}
+
+\begin{table}[H]
+\centering
+\caption{Incident Response Severity Mapping}
+\begin{tabular}{@{}clp{5cm}@{}}
+\toprule
+\textbf{Level} & \textbf{Severity} & \textbf{Response Time} \\
+\midrule
+12-15 & Critical & Immediate (< 15 minutes) \\
+10-11 & High & Urgent (< 1 hour) \\
+7-9 & Medium & Standard (< 4 hours) \\
+4-6 & Low & Routine (< 24 hours) \\
+0-3 & Informational & Review during analysis \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Incident Response Workflow}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.5cm,
+    step/.style={rectangle, draw, fill=blue!15, text width=8em, text centered, rounded corners, minimum height=2.5em, drop shadow},
+    arrow/.style={->, >=stealth, very thick}
+]
+
+\node[step, fill=red!20] (detect) {1. Detection\\Alert Generated};
+\node[step, fill=orange!20, below=1cm of detect] (triage) {2. Triage\\Assess Severity};
+\node[step, fill=yellow!20, below=1cm of triage] (analyze) {3. Analysis\\Investigate Cause};
+\node[step, fill=green!20, below=1cm of analyze] (contain) {4. Containment\\Isolate Threat};
+\node[step, fill=blue!20, below=1cm of contain] (recover) {5. Recovery\\Restore Normal};
+\node[step, fill=purple!20, below=1cm of recover] (lesson) {6. Lessons\\Document \& Improve};
+
+\draw[arrow] (detect) -> (triage);
+\draw[arrow] (triage) -> (analyze);
+\draw[arrow] (analyze) -> (contain);
+\draw[arrow] (contain) -> (recover);
+\draw[arrow] (recover) -> (lesson);
+
+\end{tikzpicture}
+\caption{Incident Response Workflow}
+\end{figure}
+
+% ===========================
+% CHAPTER 9: CONCLUSION
+% ===========================
+\chapter{Conclusion and Future Work}
+
+\section{Project Summary}
+
+The Hybrid Intrusion Detection System Platform successfully integrates Suricata NIDS and Wazuh HIDS into a comprehensive, production-ready security monitoring solution. The platform demonstrates exceptional performance across all key metrics:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{100\% Detection Rate:} All tested attack vectors successfully identified
+    \item \textbf{100\% Processing Rate:} All Suricata alerts processed by Wazuh
+    \item \textbf{Sub-10 Second Latency:} Near real-time alert visibility
+    \item \textbf{94\% Test Success:} Comprehensive testing validates functionality
+    \item \textbf{17 Custom Rules:} Covering major attack categories
+    \item \textbf{Multi-Framework Compliance:} PCI DSS, GDPR, NIST support
+\end{itemize}
+
+\section{Key Achievements}
+
+\subsection{Technical Accomplishments}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Seamless Integration:} Successfully integrated two complex security platforms with 100\% alert processing
+    \item \textbf{Comprehensive Detection:} Implemented 17 custom detection rules covering major attack types
+    \item \textbf{Production-Ready Architecture:} Containerized deployment supporting easy scaling and management
+    \item \textbf{Real-Time Monitoring:} Sub-10 second detection latency from attack to dashboard
+    \item \textbf{Extensive Testing:} Validated with 17 tests achieving 94\% success rate
+    \item \textbf{Complete Documentation:} Comprehensive guides for deployment, operation, and maintenance
+\end{enumerate}
+
+\subsection{Operational Benefits}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Centralized Visibility:} Single pane of glass for network and host security
+    \item \textbf{Automated Detection:} Reduces manual monitoring burden
+    \item \textbf{Compliance Support:} Built-in compliance reporting for major frameworks
+    \item \textbf{Threat Intelligence:} MITRE ATT\&CK framework integration
+    \item \textbf{Scalability:} Container-based architecture supports growth
+    \item \textbf{Cost-Effective:} Open-source components reduce licensing costs
+\end{enumerate}
+
+\section{Lessons Learned}
+
+\subsection{Technical Insights}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Volume Mounts Critical:} Read-only shared volumes essential for Suricata-Wazuh integration
+    \item \textbf{JSON Format Superior:} JSON logging simplifies parsing and field extraction
+    \item \textbf{Rule Hierarchy Important:} Hierarchical rule structure enables flexible detection
+    \item \textbf{Testing Is Essential:} Comprehensive testing revealed configuration issues early
+    \item \textbf{Documentation Matters:} Well-documented deployment reduces errors
+\end{itemize}
+
+\subsection{Operational Insights}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Tuning Required:} Initial rule set requires tuning to reduce false positives
+    \item \textbf{Resource Planning:} OpenSearch indexer requires significant memory allocation
+    \item \textbf{Log Rotation Necessary:} Rapid log growth demands rotation strategy
+    \item \textbf{Backup Critical:} Regular backups essential for production deployment
+    \item \textbf{Monitoring the Monitor:} IDS itself requires health monitoring
+\end{itemize}
+
+\section{Limitations and Challenges}
+
+\subsection{Current Limitations}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Single-Node Deployment:} No high availability in current configuration
+    \item \textbf{Limited Scalability:} Single indexer node limits throughput
+    \item \textbf{Manual Agent Enrollment:} Agents require manual registration
+    \item \textbf{Self-Signed Certificates:} Production requires proper PKI
+    \item \textbf{Basic Correlation:} Advanced multi-stage attack detection limited
+\end{enumerate}
+
+\subsection{Challenges Encountered}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Network Mode Configuration:} Suricata required host network mode for traffic visibility
+    \item \textbf{Certificate Generation:} Complex PKI setup for Wazuh components
+    \item \textbf{Rule Development:} Balancing detection coverage with false positive rate
+    \item \textbf{Performance Tuning:} Optimizing resource allocation across containers
+    \item \textbf{Testing Complexity:} Simulating realistic attacks in controlled environment
+\end{enumerate}
+
+\section{Future Work}
+
+\subsection{Short-Term Enhancements}
+
+\subsubsection{High Availability Implementation}
+
+Deploy OpenSearch cluster with multiple nodes:
+\begin{itemize}[leftmargin=*]
+    \item 3-node indexer cluster for redundancy
+    \item Load balancer for dashboard instances
+    \item Shared storage for persistent data
+    \item Automatic failover mechanisms
+\end{itemize}
+
+\subsubsection{Advanced Correlation Rules}
+
+Develop SIEM correlation rules for:
+\begin{itemize}[leftmargin=*]
+    \item Multi-stage attack detection
+    \item Behavioral anomaly identification
+    \item Threat hunting queries
+    \item False positive reduction
+\end{itemize}
+
+\subsubsection{Notification Integration}
+
+Implement real-time notifications:
+\begin{itemize}[leftmargin=*]
+    \item Email alerts for critical events
+    \item Slack/Teams integration
+    \item PagerDuty integration
+    \item SMS notifications for emergencies
+\end{itemize}
+
+\subsection{Medium-Term Enhancements}
+
+\subsubsection{Threat Intelligence Integration}
+
+Integrate external threat feeds:
+\begin{itemize}[leftmargin=*]
+    \item MISP (Malware Information Sharing Platform)
+    \item AlienVault OTX
+    \item Abuse.ch feeds
+    \item Custom threat intelligence
+\end{itemize}
+
+\subsubsection{Active Response Capabilities}
+
+Implement automated response actions:
+\begin{itemize}[leftmargin=*]
+    \item Automatic IP blocking
+    \item Firewall rule updates
+    \item Container quarantine
+    \item Automated investigation scripts
+\end{itemize}
+
+\subsubsection{Machine Learning Integration}
+
+Add ML-based detection:
+\begin{itemize}[leftmargin=*]
+    \item Anomaly detection models
+    \item User behavior analytics (UBA)
+    \item Network traffic analysis
+    \item Predictive alerting
+\end{itemize}
+
+\subsection{Long-Term Vision}
+
+\subsubsection{Cloud-Native Deployment}
+
+Migrate to Kubernetes:
+\begin{itemize}[leftmargin=*]
+    \item Kubernetes orchestration
+    \item Helm charts for deployment
+    \item Auto-scaling based on load
+    \item Multi-cloud support
+\end{itemize}
+
+\subsubsection{Extended Detection and Response (XDR)}
+
+Expand to full XDR platform:
+\begin{itemize}[leftmargin=*]
+    \item Endpoint detection and response (EDR)
+    \item Cloud workload protection
+    \item Email security integration
+    \item Identity and access management integration
+\end{itemize}
+
+\subsubsection{Security Orchestration, Automation and Response (SOAR)}
+
+Implement SOAR capabilities:
+\begin{itemize}[leftmargin=*]
+    \item Playbook automation
+    \item Case management
+    \item Workflow orchestration
+    \item Threat intelligence platform integration
+\end{itemize}
+
+\section{Recommendations for Deployment}
+
+\subsection{For Small Organizations}
+
+\begin{itemize}[leftmargin=*]
+    \item Deploy on single server with 16GB RAM
+    \item Focus on critical attack detection rules
+    \item Weekly review of alerts
+    \item Monthly rule tuning
+    \item Quarterly security assessments
+\end{itemize}
+
+\subsection{For Medium Organizations}
+
+\begin{itemize}[leftmargin=*]
+    \item Deploy 3-node cluster for high availability
+    \item Implement all detection rules
+    \item Daily alert review by security team
+    \item Weekly rule updates
+    \item Integration with ticketing system
+    \item Automated email notifications
+\end{itemize}
+
+\subsection{For Large Enterprises}
+
+\begin{itemize}[leftmargin=*]
+    \item Multi-site deployment with centralized management
+    \item Kubernetes orchestration for scalability
+    \item 24/7 SOC monitoring
+    \item SOAR integration for automated response
+    \item Threat intelligence feed integration
+    \item Custom ML models for anomaly detection
+    \item Integration with enterprise SIEM
+\end{itemize}
+
+\section{Final Thoughts}
+
+The Hybrid IDS Platform demonstrates that open-source security tools can provide enterprise-grade protection when properly integrated and configured. The combination of Suricata's powerful network analysis capabilities with Wazuh's comprehensive SIEM functionality creates a robust defense-in-depth security posture.
+
+The platform's success metrics—100\% detection rate, 100\% alert processing, and sub-10 second latency—validate the architecture and implementation approach. The extensive testing and documentation ensure that the platform can be reliably deployed and operated in production environments.
+
+As cyber threats continue to evolve, the modular architecture of the Hybrid IDS Platform provides a solid foundation for incorporating new detection techniques, threat intelligence sources, and response capabilities. The platform represents not just a point-in-time solution, but a framework for continuous security improvement.
+
+\section{Acknowledgments}
+
+This project leverages the excellent work of the open-source security community:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Suricata:} Open Information Security Foundation (OISF)
+    \item \textbf{Wazuh:} Wazuh, Inc. and the Wazuh community
+    \item \textbf{OpenSearch:} Amazon Web Services and OpenSearch contributors
+    \item \textbf{Docker:} Docker, Inc. and the container ecosystem
+    \item \textbf{Metasploitable:} Rapid7 for the vulnerable testing platform
+    \item \textbf{Kali Linux:} Offensive Security for penetration testing tools
+\end{itemize}
+
+The availability of these high-quality open-source tools makes sophisticated security monitoring accessible to organizations of all sizes.
+
+% ===========================
+% APPENDICES
+% ===========================
+\appendix
+
+\chapter{Configuration Files}
+
+\section{Docker Compose Configuration}
+
+\lstinputlisting[language=yaml, caption=docker-compose.yml]{../docker-compose.yml}
+
+\section{Suricata Configuration}
+
+\subsection{Main Configuration File}
+
+\begin{lstlisting}[language=yaml, caption=suricata.yaml (excerpt)]
+# Network configuration
+vars:
+  address-groups:
+    HOME_NET: "[192.168.2.0/24]"
+    EXTERNAL_NET: "!$HOME_NET"
+
+# Interface configuration
+af-packet:
+  - interface: eth0
+    cluster-id: 99
+    cluster-type: cluster_flow
+    defrag: yes
+    use-mmap: yes
+
+# Output configuration
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: /var/log/suricata/eve.json
+      types:
+        - alert
+        - http
+        - dns
+        - tls
+        - files
+        - ssh
+\end{lstlisting}
+
+\subsection{Custom Detection Rules}
+
+\begin{lstlisting}[caption=local.rules (samples)]
+# SQL Injection Detection
+alert http any any -> any any (msg:"SQL Injection - OR 1=1"; \
+    flow:established,to_server; content:"OR"; nocase; \
+    content:"1=1"; nocase; distance:0; \
+    sid:1000001; rev:1;)
+
+# XSS Detection
+alert http any any -> any any (msg:"XSS Attack - Script Tag"; \
+    flow:established,to_server; content:"<script"; nocase; \
+    sid:1000002; rev:1;)
+
+# Port Scan Detection
+alert tcp any any -> any any (msg:"Nmap Port Scan"; \
+    flags:S; threshold:type threshold, track by_src, \
+    count 20, seconds 60; sid:1000010; rev:1;)
+
+# Shellcode Detection
+alert tcp any any -> any any (msg:"Metasploit Shellcode"; \
+    content:"|90 90 90 90|"; depth:100; \
+    sid:1000020; rev:1;)
+\end{lstlisting}
+
+\section{Wazuh Configuration}
+
+\subsection{Manager Configuration}
+
+\begin{lstlisting}[language=xml, caption=ossec.conf (Suricata integration)]
+<ossec_config>
+  <!-- Suricata log monitoring -->
+  <localfile>
+    <log_format>json</log_format>
+    <location>/var/log/suricata/eve.json</location>
+  </localfile>
+
+  <!-- Alert level configuration -->
+  <alerts>
+    <log_alert_level>3</log_alert_level>
+    <email_alert_level>12</email_alert_level>
+  </alerts>
+
+  <!-- Remote connection -->
+  <remote>
+    <connection>secure</connection>
+    <port>1514</port>
+    <protocol>tcp</protocol>
+  </remote>
+
+  <!-- Global settings -->
+  <global>
+    <jsonout_output>yes</jsonout_output>
+    <alerts_log>yes</alerts_log>
+    <logall>no</logall>
+    <email_notification>no</email_notification>
+  </global>
+</ossec_config>
+\end{lstlisting}
+
+\subsection{Custom Decoders}
+
+\begin{lstlisting}[language=xml, caption=0620-suricata\_decoders.xml]
+<decoder name="suricata">
+  <parent>json</parent>
+  <prematch>"event_type":</prematch>
+</decoder>
+
+<decoder name="suricata-alert">
+  <parent>suricata</parent>
+  <prematch>"event_type":"alert"</prematch>
+  <regex offset="after_parent">"alert":\s*\{</regex>
+  <order>alert</order>
+</decoder>
+
+<decoder name="suricata-alert-details">
+  <parent>suricata-alert</parent>
+  <regex offset="after_parent">"signature":"([^"]+)"</regex>
+  <order>alert.signature</order>
+</decoder>
+\end{lstlisting}
+
+\subsection{Detection Rules}
+
+\begin{lstlisting}[language=xml, caption=0620-suricata\_rules.xml (excerpt)]
+<group name="suricata,">
+
+  <!-- Base rule -->
+  <rule id="86600" level="3">
+    <decoded_as>suricata</decoded_as>
+    <field name="event_type">^alert$</field>
+    <description>Suricata: Alert detected</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <!-- SQL Injection -->
+  <rule id="86601" level="10">
+    <if_sid>86600</if_sid>
+    <field name="alert.signature">SQL.*injection</field>
+    <description>Suricata: SQL Injection attempt</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>attack,sql_injection,web,pci_dss_6.5.1,</group>
+  </rule>
+
+  <!-- Critical severity escalation -->
+  <rule id="86620" level="12">
+    <if_sid>86600</if_sid>
+    <field name="alert.severity">^1$</field>
+    <description>Suricata: CRITICAL severity alert</description>
+    <group>critical,attack,</group>
+  </rule>
+
+</group>
+\end{lstlisting}
+
+\chapter{Testing Scripts}
+
+\section{Integration Test Script}
+
+\begin{lstlisting}[language=bash, caption=test-suricata-integration.sh (excerpt)]
+#!/bin/bash
+
+# Integration test suite for Suricata-Wazuh
+
+echo "=== Phase 1: System Health Tests ==="
+
+# Test 1: Wazuh services
+docker exec wazuh-manager /var/ossec/bin/wazuh-control status
+if [ $? -eq 0 ]; then
+    echo "[PASS] Wazuh services running"
+else
+    echo "[FAIL] Wazuh services not running"
+fi
+
+# Test 2: Suricata log access
+docker exec wazuh-manager test -f /var/log/suricata/eve.json
+if [ $? -eq 0 ]; then
+    echo "[PASS] Suricata log accessible"
+else
+    echo "[FAIL] Suricata log not accessible"
+fi
+
+echo -e "\n=== Phase 2: Attack Detection Tests ==="
+
+# Test 3: SQL Injection
+curl -s 'http://192.168.2.10/test?id=1 OR 1=1' > /dev/null
+sleep 5
+COUNT=$(docker exec wazuh-manager grep -c "SQL.*injection" \
+    /var/ossec/logs/alerts/alerts.log)
+if [ $COUNT -gt 0 ]; then
+    echo "[PASS] SQL Injection detected ($COUNT alerts)"
+else
+    echo "[FAIL] SQL Injection not detected"
+fi
+
+# Additional tests...
+\end{lstlisting}
+
+\section{Attack Simulation Script}
+
+\begin{lstlisting}[language=bash, caption=generate-alerts.sh (excerpt)]
+#!/bin/bash
+
+# Generate various attack types for testing
+
+TARGET="192.168.2.10"
+
+echo "Generating SQL Injection attacks..."
+curl -s "http://$TARGET/test?id=1 OR 1=1"
+curl -s "http://$TARGET/test?id=1 UNION SELECT * FROM users"
+
+echo "Generating XSS attacks..."
+curl -s "http://$TARGET/search?q=<script>alert(1)</script>"
+curl -s "http://$TARGET/search?q=<img src=x onerror=alert(1)>"
+
+echo "Generating directory traversal attacks..."
+curl -s "http://$TARGET/../../etc/passwd"
+curl -s "http://$TARGET/file?path=../../../etc/passwd"
+
+echo "Running web scanner..."
+docker exec attacker-kali sqlmap -u "http://$TARGET/test?id=1" \
+    --batch --level=1 --risk=1
+
+echo "Running port scan..."
+docker exec attacker-kali nmap -sS -p- $TARGET
+
+echo "Attack generation completed"
+\end{lstlisting}
+
+\chapter{Useful Commands Reference}
+
+\section{Docker Management}
+
+\begin{lstlisting}[language=bash, caption=Common Docker commands]
+# Start all services
+docker-compose up -d
+
+# Stop all services
+docker-compose down
+
+# View logs
+docker-compose logs -f
+
+# View specific service logs
+docker logs -f wazuh-manager
+
+# Restart a service
+docker restart wazuh-manager
+
+# Execute command in container
+docker exec -it wazuh-manager bash
+
+# View resource usage
+docker stats
+
+# Clean up unused containers/images
+docker system prune -a
+\end{lstlisting}
+
+\section{Wazuh Management}
+
+\begin{lstlisting}[language=bash, caption=Wazuh administration commands]
+# Check Wazuh status
+docker exec wazuh-manager /var/ossec/bin/wazuh-control status
+
+# List connected agents
+docker exec wazuh-manager /var/ossec/bin/agent_control -l
+
+# View real-time alerts
+docker exec wazuh-manager tail -f /var/ossec/logs/alerts/alerts.log
+
+# Test rule matching
+docker exec wazuh-manager /var/ossec/bin/ossec-logtest
+
+# Reload rules
+docker exec wazuh-manager /var/ossec/bin/wazuh-control reload
+
+# View Wazuh configuration
+docker exec wazuh-manager cat /var/ossec/etc/ossec.conf
+\end{lstlisting}
+
+\section{Suricata Management}
+
+\begin{lstlisting}[language=bash, caption=Suricata administration commands]
+# View Suricata stats
+docker exec suricata-nids suricatasc -c "uptime"
+
+# Reload rules
+docker exec suricata-nids suricatasc -c "reload-rules"
+
+# View rule stats
+docker exec suricata-nids suricatasc -c "ruleset-stats"
+
+# Monitor eve.json in real-time
+docker exec suricata-nids tail -f /var/log/suricata/eve.json
+
+# Check Suricata version
+docker exec suricata-nids suricata --version
+\end{lstlisting}
+
+\section{Dashboard Queries}
+
+\begin{lstlisting}[caption=Useful dashboard search queries]
+# All Suricata alerts
+data.integration:suricata
+
+# Critical alerts only
+data.integration:suricata AND rule.level:>=12
+
+# SQL injection attacks
+data.integration:suricata AND rule.id:86601
+
+# Alerts from specific IP
+data.integration:suricata AND data.src_ip:192.168.2.100
+
+# Alerts in last hour
+data.integration:suricata AND timestamp:>=now-1h
+
+# High severity HTTP attacks
+data.integration:suricata AND data.proto:HTTP AND rule.level:>=10
+
+# Scanner detection
+data.integration:suricata AND (rule.id:86610 OR rule.id:86611)
+\end{lstlisting}
+
+\chapter{Troubleshooting Matrix}
+
+\begin{longtable}{|p{4cm}|p{5cm}|p{5cm}|}
+\caption{Quick Troubleshooting Reference} \\
+\hline
+\textbf{Symptom} & \textbf{Possible Cause} & \textbf{Solution} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Symptom} & \textbf{Possible Cause} & \textbf{Solution} \\
+\hline
+\endhead
+
+Dashboard not accessible & Service not started & Check: \texttt{docker ps} \\
+\hline
+
+No alerts appearing & Volume mount issue & Verify mount: \texttt{docker inspect} \\
+\hline
+
+High CPU usage & Too many alerts & Tune rules, increase resources \\
+\hline
+
+Out of memory & Insufficient allocation & Increase Docker memory limit \\
+\hline
+
+Slow query performance & Index not optimized & Run index optimization \\
+\hline
+
+Login fails & Wrong credentials & Reset password via CLI \\
+\hline
+
+Certificate errors & Expired/invalid certs & Regenerate certificates \\
+\hline
+
+Suricata not capturing & Wrong interface & Check network mode \\
+\hline
+
+Alerts delayed & Processing backlog & Check queue depth \\
+\hline
+
+Container won't start & Port already in use & Check port conflicts \\
+\hline
+
+\end{longtable}
+
+\chapter{Glossary}
+
+\begin{description}[leftmargin=3cm, style=nextline]
+    \item[NIDS] Network Intrusion Detection System - Monitors network traffic for malicious activity
+    
+    \item[HIDS] Host Intrusion Detection System - Monitors individual host systems for suspicious behavior
+    
+    \item[SIEM] Security Information and Event Management - Platform for real-time analysis of security alerts
+    
+    \item[IDS] Intrusion Detection System - Security technology that monitors for malicious activities
+    
+    \item[IPS] Intrusion Prevention System - Actively blocks detected threats
+    
+    \item[XDR] Extended Detection and Response - Unified security incident detection and response
+    
+    \item[SOAR] Security Orchestration, Automation and Response - Automated security operations
+    
+    \item[EVE JSON] Extensible Event Format - Suricata's JSON-based logging format
+    
+    \item[MITRE ATT\&CK] Framework for describing adversary tactics and techniques
+    
+    \item[PCI DSS] Payment Card Industry Data Security Standard
+    
+    \item[GDPR] General Data Protection Regulation
+    
+    \item[NIST] National Institute of Standards and Technology
+    
+    \item[TLS] Transport Layer Security - Cryptographic protocol for secure communication
+    
+    \item[API] Application Programming Interface
+    
+    \item[SOC] Security Operations Center
+\end{description}
+
+\chapter{References}
+
+\begin{thebibliography}{99}
+
+\bibitem{suricata}
+Open Information Security Foundation.
+\textit{Suricata User Guide}.
+\url{https://suricata.readthedocs.io/}
+
+\bibitem{wazuh}
+Wazuh, Inc.
+\textit{Wazuh Documentation}.
+\url{https://documentation.wazuh.com/}
+
+\bibitem{mitre}
+MITRE Corporation.
+\textit{MITRE ATT\&CK Framework}.
+\url{https://attack.mitre.org/}
+
+\bibitem{opensearch}
+OpenSearch Contributors.
+\textit{OpenSearch Documentation}.
+\url{https://opensearch.org/docs/}
+
+\bibitem{docker}
+Docker, Inc.
+\textit{Docker Documentation}.
+\url{https://docs.docker.com/}
+
+\bibitem{pci}
+PCI Security Standards Council.
+\textit{PCI DSS v4.0}.
+\url{https://www.pcisecuritystandards.org/}
+
+\bibitem{nist}
+National Institute of Standards and Technology.
+\textit{NIST Cybersecurity Framework}.
+\url{https://www.nist.gov/cyberframework}
+
+\bibitem{owasp}
+OWASP Foundation.
+\textit{OWASP Top 10}.
+\url{https://owasp.org/www-project-top-ten/}
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,173 @@
+<!--
+  -  Suricata rules
+  -  Created by: Wazuh, Inc.
+  -  Enhanced for Hybrid IDS Platform
+  -  Copyright (C) 2015, Wazuh Inc.
+-->
+
+<group name="suricata,ids,">
+
+  <!-- Suricata event detected -->
+  <rule id="86600" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="event_type">\.+</field>
+    <description>Suricata: Event detected</description>
+    <group>suricata_event,</group>
+  </rule>
+
+  <!-- Suricata alert -->
+  <rule id="86601" level="5">
+    <if_sid>86600</if_sid>
+    <field name="event_type">^alert$</field>
+    <description>Suricata: Alert - $(alert.signature)</description>
+    <group>suricata_alert,pci_dss_10.6.1,pci_dss_11.4,gpg13_4.12,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <!-- SQL Injection alerts -->
+  <rule id="86602" level="10">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature">SQL Injection</field>
+    <description>Suricata: SQL Injection attack detected from $(src_ip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>suricata_alert,attack,sql_injection,pci_dss_6.5.1,pci_dss_11.4,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  <!-- XSS attacks -->
+  <rule id="86603" level="10">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature">XSS Attack</field>
+    <description>Suricata: Cross-Site Scripting attack from $(src_ip)</description>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+    <group>suricata_alert,attack,xss,pci_dss_6.5.7,pci_dss_11.4,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  <!-- Command Injection -->
+  <rule id="86604" level="12">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature">Command Injection</field>
+    <description>Suricata: Command injection attack from $(src_ip)</description>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+    <group>suricata_alert,attack,command_injection,pci_dss_6.5.1,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  <!-- Directory Traversal -->
+  <rule id="86605" level="8">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature">Directory Traversal</field>
+    <description>Suricata: Directory traversal attack from $(src_ip)</description>
+    <mitre>
+      <id>T1083</id>
+    </mitre>
+    <group>suricata_alert,attack,directory_traversal,pci_dss_6.5.8,</group>
+  </rule>
+
+  <!-- Port Scanning -->
+  <rule id="86606" level="5">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature">Scan|scanning|Port Scan</field>
+    <description>Suricata: Port scanning detected from $(src_ip)</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>suricata_alert,recon,reconnaissance,pci_dss_11.4,</group>
+  </rule>
+
+  <!-- Web Scanner Detection -->
+  <rule id="86607" level="6">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature">Scanner|Nikto|Nessus|OpenVAS</field>
+    <description>Suricata: Web vulnerability scanner detected - $(alert.signature)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>suricata_alert,recon,web_scanner,</group>
+  </rule>
+
+  <!-- Brute Force Attacks -->
+  <rule id="86608" level="8">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature">Brute|brute force</field>
+    <description>Suricata: Brute force attack detected from $(src_ip)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>suricata_alert,attack,brute_force,authentication_failed,pci_dss_11.4,</group>
+  </rule>
+
+  <!-- Exploit Attempts -->
+  <rule id="86609" level="12">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature">Exploit|exploit|shellcode|Shellshock</field>
+    <description>Suricata: Exploit attempt detected - $(alert.signature)</description>
+    <mitre>
+      <id>T1203</id>
+    </mitre>
+    <group>suricata_alert,attack,exploit,pci_dss_11.4,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  <!-- Malware/Backdoor -->
+  <rule id="86610" level="15">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature">Malware|malware|Backdoor|backdoor|Trojan</field>
+    <description>Suricata: Malware or backdoor detected - $(alert.signature)</description>
+    <mitre>
+      <id>T1071</id>
+    </mitre>
+    <group>suricata_alert,attack,malware,pci_dss_5.1,pci_dss_11.4,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  <!-- Admin Panel Access -->
+  <rule id="86611" level="7">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature">Admin|PHPMyAdmin|phpMyAdmin</field>
+    <description>Suricata: Admin panel access attempt from $(src_ip)</description>
+    <group>suricata_alert,web_attack,admin_access,</group>
+  </rule>
+
+  <!-- High Severity Alert (Priority 1) -->
+  <rule id="86620" level="14">
+    <if_sid>86601</if_sid>
+    <field name="alert.severity">^1$</field>
+    <description>Suricata: Critical severity alert - $(alert.signature)</description>
+    <group>suricata_alert,critical,pci_dss_11.4,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  <!-- Medium Severity Alert (Priority 2) -->
+  <rule id="86621" level="8">
+    <if_sid>86601</if_sid>
+    <field name="alert.severity">^2$</field>
+    <description>Suricata: High severity alert - $(alert.signature)</description>
+    <group>suricata_alert,high,</group>
+  </rule>
+
+  <!-- Correlation: Multiple attacks from same source -->
+  <rule id="86650" level="12" frequency="5" timeframe="300">
+    <if_matched_sid>86601</if_matched_sid>
+    <same_source_ip />
+    <description>Suricata: Multiple attacks from same source IP $(src_ip)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>suricata_alert,attack,multiple_attacks,correlation,</group>
+  </rule>
+
+  <!-- Correlation: SQL Injection followed by Command Injection -->
+  <rule id="86651" level="15" frequency="2" timeframe="300">
+    <if_matched_sid>86602</if_matched_sid>
+    <if_matched_sid>86604</if_matched_sid>
+    <same_source_ip />
+    <description>Suricata: Combined SQL and Command Injection from $(src_ip) - Possible compromise attempt</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1059</id>
+    </mitre>
+    <group>suricata_alert,attack,advanced_attack,correlation,</group>
+  </rule>
+
+</group>

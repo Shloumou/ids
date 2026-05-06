@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  suricata:
+    build:
+      context: ./suricata
+    volumes:
+      - ./suricata/logs:/var/log/suricata
+      - ./suricata/rules:/etc/suricata/rules
+    networks:
+      - hybrid-ids-network
+
+  wazuh-manager:
+    build:
+      context: ./wazuh/wazuh-manager
+    volumes:
+      - ./suricata/logs:/var/ossec/logs/alerts
+    networks:
+      - hybrid-ids-network
+
+  wazuh-indexer:
+    build:
+      context: ./wazuh/wazuh-indexer
+    networks:
+      - hybrid-ids-network
+
+  wazuh-dashboard:
+    build:
+      context: ./wazuh/wazuh-dashboard
+    networks:
+      - hybrid-ids-network
+
+  elasticsearch:
+    build:
+      context: ./elasticsearch
+    networks:
+      - hybrid-ids-network
+
+  logstash:
+    build:
+      context: ./logstash
+    networks:
+      - hybrid-ids-network
+
+networks:
+  hybrid-ids-network:
+    driver: bridge

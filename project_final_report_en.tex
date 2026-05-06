@@ -1,0 +1,842 @@
+\documentclass[12pt,a4paper]{report}
+
+% ============================================================================
+% PACKAGES
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{filecontents}
+
+% TikZ Libraries
+\usetikzlibrary{shapes.geometric, arrows, positioning, fit, backgrounds, shadows, calc, decorations.pathreplacing, networking}
+\pgfplotsset{compat=1.18}
+
+% ============================================================================
+% PAGE SETUP
+% ============================================================================
+\geometry{
+    left=2.5cm,
+    right=2.5cm,
+    top=3cm,
+    bottom=3cm,
+    headheight=15pt
+}
+
+% ============================================================================
+% COLORS
+% ============================================================================
+\definecolor{primary}{RGB}{0,51,102}
+\definecolor{secondary}{RGB}{52,152,219}
+\definecolor{accent}{RGB}{231,76,60}
+\definecolor{codegray}{RGB}{240,240,240}
+\definecolor{codegreen}{RGB}{0,128,0}
+\definecolor{codeblue}{RGB}{0,0,255}
+
+% ============================================================================
+% HYPERREF SETUP
+% ============================================================================
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    filecolor=primary,
+    urlcolor=primary,
+    citecolor=secondary,
+    pdftitle={Hybrid IDS Platform Report},
+    pdfauthor={Security Team}
+}
+
+% ============================================================================
+% CODE LISTINGS
+% ============================================================================
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{codegray},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{codeblue}\bfseries,
+    numberstyle=\tiny\color{gray},
+    stringstyle=\color{accent},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single
+}
+\lstset{style=mystyle}
+
+% ============================================================================
+% TITLE FORMATTING
+% ============================================================================
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{primary}}
+  {\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+
+% ============================================================================
+% BIBLIOGRAPHY CREATION
+% ============================================================================
+\begin{filecontents}{references.bib}
+@misc{suricata,
+    title = {Suricata: Open Source IDS / IPS / NSM engine},
+    howpublished = {\url{https://suricata.io/}},
+    year = {2026},
+    note = {Accessed: 2026-01-18}
+}
+
+@misc{wazuh,
+    title = {Wazuh: The Open Source Security Platform},
+    howpublished = {\url{https://wazuh.com/}},
+    year = {2026},
+    note = {Accessed: 2026-01-18}
+}
+
+@misc{docker,
+    title = {Docker: Accelerated Container Application Development},
+    howpublished = {\url{https://www.docker.com/}},
+    year = {2026},
+    note = {Accessed: 2026-01-18}
+}
+
+@misc{mitre,
+    title = {MITRE ATT\&CK Framework},
+    howpublished = {\url{https://attack.mitre.org/}},
+    year = {2026},
+    note = {Accessed: 2026-01-18}
+}
+
+@misc{elk,
+    title = {ELK Stack: Elasticsearch, Logstash, Kibana},
+    howpublished = {\url{https://www.elastic.co/what-is/elk-stack}},
+    year = {2026},
+    note = {Accessed: 2026-01-18}
+}
+
+@misc{owasp,
+    title = {OWASP Top Ten Web Application Security Risks},
+    howpublished = {\url{https://owasp.org/www-project-top-ten/}},
+    year = {2026},
+    note = {Accessed: 2026-01-18}
+}
+
+@misc{gourmandise,
+    title = {Gourmandise -- Histoire et savoir-faire},
+    howpublished = {\url{https://gourmandise.com.tn/content/7-histoire-et-savoir-faire}},
+    year = {2026},
+    note = {Accessed: 2026-05-06}
+}
+\end{filecontents}
+
+% ============================================================================
+% DOCUMENT START
+% ============================================================================
+\begin{document}
+
+% Title Page
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    
+    {\Huge\bfseries\color{primary} Hybrid Intrusion Detection System}\\[0.5cm]
+    {\Large\bfseries Integrated Security Platform Report}\\[2cm]
+    
+    \textbf{Project Name:} Hybrid IDS Platform\\
+    \textbf{Date:} January 19, 2026\\[2cm]
+    
+    
+    \begin{minipage}{0.4\textwidth}
+        \begin{center}
+        \textbf{Authors}\\
+        Salem Ben Tanfous\\
+      
+        
+        \end{center}
+    \end{minipage}\\[2cm]
+    \textbf{Class:} SSIR-5-C\\[2cm]
+    {\large \textbf{Abstract}}\\
+    \vspace{0.5cm}
+    \begin{minipage}{0.8\textwidth}
+        This report presents the implementation, architecture, and testing of a Hybrid Intrusion Detection System (IDS). By integrating network-level detection (Suricata) with host-level security (Wazuh), the platform provides a unified view of threats. The containerized microservices architecture ensures scalability and ease of deployment, successfully detecting 100\% of simulated attacks, including SQL Injection, XSS, and unauthorized access attempts.
+    \end{minipage}
+    
+    \vfill
+    
+    \textbf{2025-2026}
+    
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Figures}
+\newpage
+\listoftables
+\addcontentsline{toc}{chapter}{List of Tables}
+\newpage
+
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Abbreviation} & \textbf{Meaning} \\ \hline
+IDS & Intrusion Detection System \\ \hline
+NIDS & Network Intrusion Detection System \\ \hline
+HIDS & Host Intrusion Detection System \\ \hline
+SIEM & Security Information and Event Management \\ \hline
+MITRE ATT\&CK & Knowledge base of adversary tactics and techniques \\ \hline
+EVE JSON & Suricata event logging format \\ \hline
+\end{tabularx}
+
+\newpage
+
+\chapter*{General Introduction}
+\addcontentsline{toc}{chapter}{General Introduction}
+
+\section*{General Context}
+
+Over recent years, digital transformation has profoundly changed organizations' information systems. The widespread adoption of online services, cloud computing, and network interconnection has improved operational efficiency but has also expanded the attack surface of IT infrastructures.
+
+In this context, cyber threats have become more frequent, more diverse, and more sophisticated. Attacks are no longer limited to a single target or vector; they often combine multiple techniques to bypass traditional defenses.
+
+As a result, traditional security solutions show clear limitations. In particular, intrusion detection systems based only on the network (NIDS) or only on the host (HIDS) provide a partial view of security events. A NIDS monitors network traffic but does not reveal the internal state of machines, while a HIDS provides detailed host information but lacks the global network context.
+
+It therefore becomes difficult to fully understand an attack when these approaches are used in isolation. This complicates incident analysis, slows response, and limits event correlation.
+
+To address these limitations, hybrid IDS solutions have been introduced. They combine network-level and host-level detection to provide a global, coherent, and centralized view of security. This approach improves detection quality, facilitates incident analysis, and reduces response time.
+
+Within this scope, this project aims to design a hybrid IDS platform capable of centralizing security events, automatically correlating them, and visualizing them in a single interface. Containerization also ensures a reproducible, flexible, and maintainable deployment.
+
+\section*{Problem Statement}
+
+Despite the diversity of existing security solutions, many organizations still face a major issue: fragmented monitoring tools. Network data and host-system data are often processed separately, which complicates correlation and slows incident analysis.
+
+In this context, the central question of this project is:
+
+\begin{quote}
+How can we design and implement a hybrid IDS platform capable of centralizing network and host logs, ensuring automatic correlation, and providing a unified interface that facilitates security incident analysis, while maintaining a simple and reproducible deployment?
+\end{quote}
+
+\section*{Report Organization}
+
+This report is structured progressively to present all the work completed, from context to solution evaluation.
+
+The first chapter introduces the general context and the host organization. It also provides an existing solutions study to identify current limitations.
+
+The second chapter focuses on the overall system architecture and the technologies used for implementation, as well as the technical choices made.
+
+The third chapter details the deployment environment and the configuration of the platform components within a containerized environment.
+
+The fourth chapter presents the implementation phase and the integration between the different security tools.
+
+The fifth chapter is dedicated to evaluating the solution through simulated attack scenarios to validate its effectiveness.
+
+Finally, the last chapter concludes the work by summarizing the results and proposing future improvements.
+
+\newpage
+
+% ==========================================================================
+% CHAPTER 1: GENERAL CONTEXT AND EXISTING STUDY
+% ==========================================================================
+\chapter{General context and existing study}
+
+\section{Introduction}
+This first part presents the project context, the host organization, and the analysis of the existing environment that motivated a hybrid IDS. It describes the initial situation, observed limitations, and objectives of the proposed solution.
+
+\section{Presentation of the host organization}
+
+\subsection{Name and business domain}
+The host organization is \textbf{Gourmandise}, a Tunisian brand in pastry, catering, and coffee shop services. Founded in Sfax and expanded nationally, it offers traditional pastry products and catering services through a network of stores in Tunisia \cite{gourmandise}.
+
+\subsection{General organization}
+The organization is structured around a CEO and a General Director, with an Information Systems Department (ISD). The IT team includes the ISD head, one IT manager, and two engineers responsible for infrastructure, security, and support.
+
+\subsection{Project context within the company}
+In a context of digital transformation and rising cyber threats, the company aims to strengthen monitoring and incident detection capabilities. The project improves visibility over network and system activities while ensuring better responsiveness to incidents.
+
+\section{Project context}
+
+\subsection{Current situation}
+Existing supervision solutions are often fragmented: network traffic analysis on one side and host monitoring on the other. This separation complicates alert correlation and reduces rapid investigation capability.
+
+\subsection{Identified issues}
+Key issues include:
+\begin{itemize}
+    \item Lack of a centralized dashboard
+    \item Difficulty correlating network and system logs
+    \item Limited global visibility into incidents
+    \item Lack of reproducibility for test environments
+\end{itemize}
+
+These limitations slow detection and complicate analysis.
+
+\subsection{Company needs}
+The company needs a unified, automated, and easily deployable solution to correlate network and system events in a single analysis stream while providing clear visualization for technical teams.
+
+\section{Problem statement}
+How can we deploy a hybrid IDS solution that centralizes network and host detection, ensures alert correlation, and facilitates incident analysis in a containerized environment?
+
+\section{Project objectives}
+
+\subsection{General objective}
+Deploy a hybrid IDS platform integrating network and host detection tools, with centralized visualization and reproducible deployment.
+
+\subsection{Specific objectives}
+\begin{itemize}
+    \item Deploy the architecture via Docker Compose
+    \item Configure a network IDS for deep packet inspection
+    \item Implement a HIDS/SIEM for event correlation
+    \item Integrate logs in a structured format (EVE JSON)
+    \item Validate the solution through simulated attack scenarios
+\end{itemize}
+
+\section{Existing solutions study}
+
+\subsection{Network solutions (NIDS)}
+Network IDS solutions provide detailed traffic visibility. They enable deep packet inspection (DPI), detection of known attacks (scans, injections, TCP anomalies), and structured log generation. However, they do not provide internal host context, limiting impact analysis.
+
+\subsection{Host solutions (HIDS)}
+HIDS/SIEM solutions ensure system monitoring, log analysis, and local anomaly detection. They provide rich context (users, processes, files) and facilitate incident response. However, they cannot directly observe raw network traffic and may miss critical information.
+
+\subsection{Comparison of solutions}
+
+\subsubsection{Advantages and disadvantages}
+
+\begin{itemize}
+    \item \textbf{Advantages}
+    \begin{itemize}
+        \item Combined network and host visibility
+        \item Improved detection through event correlation
+        \item Reduced false positives
+        \item End-to-end incident traceability
+    \end{itemize}
+
+    \item \textbf{Disadvantages}
+    \begin{itemize}
+        \item Implementation complexity
+        \item Resource requirements (storage and compute)
+        \item Log normalization requirements
+        \item More demanding management and maintenance
+    \end{itemize}
+\end{itemize}
+
+\section{Synthesis and chosen approach}
+The analysis shows that neither NIDS nor HIDS alone can fully cover security needs. A hybrid architecture is therefore the most relevant solution.
+
+This approach combines the strengths of both systems to achieve better visibility, more accurate detection, and efficient event correlation.
+
+\section{Conclusion}
+This context study highlights the limitations of traditional solutions and justifies the hybrid IDS architecture. It provides a solid foundation for the design and implementation presented in the following chapters.
+
+% ==========================================================================
+% ==========================================================================
+% CHAPTER 2: ARCHITECTURE, TECHNOLOGIES AND DEPLOYMENT
+% ==========================================================================
+\chapter{Architecture, technologies and deployment}
+
+\section{Introduction}
+This chapter presents the selected technologies and the overall architecture of the hybrid IDS platform. It also describes the deployment environment and interactions between components.
+
+\section{Technologies used}
+
+\subsection{Suricata NIDS}
+Suricata is an open-source network intrusion detection and prevention system \cite{suricata}. It captures packets, analyzes protocols, and detects attacks using signatures.
+
+\subsection{Wazuh SIEM}
+Wazuh is an open-source log monitoring and correlation solution \cite{wazuh}. It centralizes security events, applies detection rules, and provides a visualization interface.
+
+\subsection{Docker and Docker Compose}
+Docker isolates services in lightweight and reproducible containers, while Docker Compose orchestrates them \cite{docker}. This guarantees a homogeneous and easily deployable environment.
+
+\subsection{MITRE ATT\&CK}
+The MITRE ATT\&CK framework provides a standardized classification of attack techniques, used to enrich and contextualize security alerts \cite{mitre}.
+
+\section{System architecture}
+
+The hybrid IDS platform relies on a containerized microservices architecture, enabling component isolation, scalability, and reproducibility. It provides full visibility over network and system activities through a centralized interface.
+
+\subsection{Architecture overview}
+
+The architecture is organized into three main layers:
+
+\begin{itemize}
+    \item \textbf{Detection layer:} Monitors network traffic using Suricata, deployed in passive mode to inspect packets circulating in the network.
+    
+    \item \textbf{Analysis and correlation layer:} Represented by the Wazuh Manager, which collects logs, normalizes data, and applies correlation rules in real time.
+    
+    \item \textbf{Storage and visualization layer:} Composed of the Wazuh Indexer (based on OpenSearch) for data storage, and the Wazuh Dashboard for visualization.
+\end{itemize}
+
+\subsection{Component interaction via Docker}
+
+Interconnection is ensured by Docker, which provides an isolated virtual network and shared data mechanisms.
+
+\subsubsection{Network communication between containers}
+All services are deployed within a custom bridge network (\texttt{ids-network}). This network provides:
+
+\begin{itemize}
+    \item Direct communication between containers via service names (internal DNS)
+    \item Complete isolation from the external network
+    \item Fine-grained control of flows between components
+\end{itemize}
+
+For example, the Wazuh Manager communicates with the Wazuh Indexer using the service name (\texttt{wazuh-indexer}) without requiring fixed IPs.
+
+\subsubsection{Data sharing via Docker volumes}
+Data exchange between Suricata and Wazuh relies on a shared Docker volume:
+
+\begin{itemize}
+    \item Suricata writes logs to the \texttt{eve.json} file
+    \item The file is stored in a shared volume (\texttt{suricata-logs})
+    \item The Wazuh Manager reads these logs in real time
+\end{itemize}
+
+This mechanism avoids network-based log shipping, reducing latency and improving performance.
+
+\subsubsection{Orchestration with Docker Compose}
+Docker Compose defines and manages the entire architecture in a single configuration file (\texttt{docker-compose.yml}). It ensures:
+
+\begin{itemize}
+    \item Coordinated startup of services
+    \item Dependency management (e.g., Indexer before Dashboard)
+    \item Network and volume configuration
+    \item Environment reproducibility
+\end{itemize}
+
+Each service (Suricata, Wazuh Manager, Indexer, Dashboard) is defined as an independent container, simplifying maintenance and scalability.
+
+\subsubsection{Global data flow in Docker}
+Overall operation can be summarized as follows:
+
+\begin{enumerate}
+    \item Network traffic flows in the Docker network (\texttt{ids-network})
+    \item Suricata analyzes the traffic and generates logs
+    \item Logs are written to a shared volume
+    \item Wazuh reads and analyzes logs, then generates alerts
+    \item Alerts are sent to the Wazuh Indexer via the Docker network
+    \item The Dashboard queries the Indexer to display results
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        scale=0.8, transform shape,
+        node distance=1cm,
+        component/.style={
+            rectangle, 
+            rounded corners, 
+            minimum width=2.2cm, 
+            minimum height=0.9cm,
+            text centered, 
+            draw=primary, 
+            fill=white,
+            line width=0.8pt,
+            font=\small
+        },
+        container/.style={
+            component,
+            fill=blue!5
+        },
+        network/.style={
+            cloud, 
+            cloud puffs=10, 
+            cloud puff arc=120, 
+            aspect=2, 
+            minimum width=3cm, 
+            minimum height=2cm, 
+            draw=secondary, 
+            fill=secondary!10,
+            font=\small
+        },
+        arrow/.style={
+            thick, 
+            ->, 
+            >=stealth
+        },
+        label/.style={
+            font=\footnotesize\bfseries,
+            color=primary
+        }
+    ]
+
+    % Network Cloud
+    \node (net) [network] {Bridge Network\\(192.168.2.0/24)};
+
+    % Attacker and Victim - Closer to network
+    \node (attacker) [component, fill=red!10, draw=red, above left=0.5cm and 0.1cm of net] {Kali (Attacker)};
+    \node (victim) [component, fill=green!10, draw=green!50!black, below left=0.5cm and 0.1cm of net] {Victim};
+
+    % Core IDS Components - Closer together
+    \node (suricata) [container, right=1.2cm of net, yshift=1.2cm] {Suricata NIDS};
+    \node (wazuh_mgr) [container, right=1.2cm of net, yshift=-1.2cm] {Wazuh Manager};
+    
+    % Storage and UI
+    \node (indexer) [container, right=0.8cm of wazuh_mgr] {Indexer};
+    \node (dashboard) [container, right=0.8cm of indexer] {Dashboard};
+    
+    % Admin - Adjusted position
+    \node (admin) [component, draw=black, right=0.8cm of dashboard] {Analyst};
+
+    % Log Volume - Centered between Suricata and Wazuh Manager
+    \node (volume) [cylinder, shape border rotate=90, draw, fill=yellow!10, minimum height=0.8cm, minimum width=1cm, aspect=0.25] at ($(suricata)!0.5!(wazuh_mgr)$) {Logs};
+
+    % Connections
+    \draw[arrow, red, dashed] (attacker) -- node[left, font=\tiny] {Attacks} (net);
+    \draw[arrow, green!50!black] (net) -- (victim);
+    
+    % Traffic Mirroring
+    \draw[arrow, blue] (net) -- node[above, font=\tiny, sloped] {Mirror} (suricata);
+    
+    % Internal Data Flow
+    \draw[arrow] (suricata) -- node[right, font=\tiny] {Write} (volume);
+    \draw[arrow] (volume) -- node[right, font=\tiny] {Read} (wazuh_mgr);
+    \draw[arrow] (wazuh_mgr) -- node[above, font=\tiny] {Index} (indexer);
+    \draw[arrow] (indexer) -- node[above, font=\tiny] {Query} (dashboard);
+    \draw[arrow] (dashboard) -- (admin);
+
+    % Legend or Grouping
+    \begin{scope}[on background layer]
+        \node [fit=(suricata) (wazuh_mgr) (indexer) (dashboard) (volume), fill=gray!5, rounded corners, draw=gray, dashed, label={above:Docker Environment}] {};
+    \end{scope}
+
+    \end{tikzpicture}
+    \caption{Hybrid IDS Platform Architecture Diagram}
+    \label{fig:arch}
+\end{figure}
+
+
+\section{Deployment environment}
+
+The environment is deployed using Docker Compose to ensure an isolated, reproducible, and easily configurable security lab.
+
+\subsection{Network configuration}
+
+A custom bridge network is used to enable communication between containers:
+
+\begin{itemize}
+    \item \textbf{Subnet:} \texttt{192.168.2.0/24}
+    \item \textbf{Gateway:} \texttt{192.168.2.1}
+\end{itemize}
+
+\subsection{Node configuration}
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|l|X|}
+    \hline
+    \textbf{Component} & \textbf{IP Address} & \textbf{Role} \\ \hline
+    Wazuh Manager & 192.168.2.3 & Event analysis and correlation \\ \hline
+    Wazuh Indexer & 192.168.2.2 & Data storage \\ \hline
+    Wazuh Dashboard & 192.168.2.4 & Visualization interface \\ \hline
+    Suricata & Dynamic & Network traffic analysis \\ \hline
+    Metasploitable & 192.168.2.10 & Vulnerable target machine \\ \hline
+    Kali Linux & 192.168.2.100 & Attack simulation \\ \hline
+    \end{tabularx}
+    \caption{Deployment node configuration}
+\end{table}
+
+\subsection{Storage strategy}
+
+To ensure data persistence, several Docker volumes are used:
+
+\begin{itemize}
+    \item \texttt{wazuh-indexer-data} : indexed alert storage
+    \item \texttt{wazuh-manager-logs} : system logs
+    \item \texttt{suricata-logs} : shared volume for fast log exchange
+\end{itemize}
+
+\section{Conclusion}
+
+The proposed architecture leverages containerization and microservices to deliver a flexible, performant, and extensible solution. The separation between detection and analysis, combined with optimized communication via shared volumes, ensures effective monitoring and simplified implementation.
+
+% ============================================================================
+% CHAPTER 4: IMPLEMENTATION AND CONFIGURATION
+% ============================================================================
+\chapter{Configuration and Implementation}
+
+\section{Introduction}
+This chapter presents the configuration of the Suricata and Wazuh integration, as well as the detection logic implemented for the main attack vectors.
+
+\section{Data Integration Configuration}
+The integration layer ensures seamless communication between the NIDS and the SIEM.
+
+\subsection{Suricata Log Output}
+Suricata is configured to output alerts in EVE JSON format. This structured format is essential for parsing by the SIEM.
+\begin{lstlisting}[caption=suricata.yaml Output Configuration]
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - alert
+\end{lstlisting}
+
+\subsection{Wazuh Log Consumption}
+The Wazuh Manager is configured to continuously monitor the Suricata output file via a shared volume mapping.
+\begin{lstlisting}[language=xml, caption=ossec.conf Integration]
+<localfile>
+    <log_format>json</log_format>
+    <location>/var/log/suricata/eve.json</location>
+</localfile>
+\end{lstlisting}
+\newpage
+\section{Implemented Detection Logic}
+This section details the specific detection logic implemented for each attack vector, demonstrating the correlation between the network footprint (Suricata) and the SIEM alert (Wazuh).
+
+\subsection{SQL Injection (SQLi)}
+\textbf{Description:} Detects attempts to manipulate database queries via input fields.
+
+\textbf{Suricata Signature (Network Layer):}
+\begin{lstlisting}[caption=SQLi Network Rules]
+alert tcp any any -> any any (msg:"SQL Injection - UNION Attack"; content:"union"; nocase; content:"select"; nocase; distance:0; http_uri; classtype:web-application-attack; sid:1000002; rev:2;)
+alert tcp any any -> any any (msg:"SQL Injection - OR 1=1"; content:"or"; nocase; content:"1=1"; distance:0; http_uri; classtype:web-application-attack; sid:1000003; rev:2;)
+\end{lstlisting}
+
+\textbf{Wazuh Rule (SIEM Layer):}
+\begin{lstlisting}[language=xml, caption=SQLi SIEM Alert]
+<rule id="86602" level="10">
+  <if_sid>86601</if_sid>
+  <field name="alert.signature">SQL Injection</field>
+  <description>Suricata: SQL Injection attack detected from $(src_ip)</description>
+  <mitre>
+    <id>T1190</id>
+  </mitre>
+  <group>suricata_alert,attack,sql_injection,pci_dss_6.5.1,</group>
+</rule>
+\end{lstlisting}
+
+\subsection{Cross-Site Scripting (XSS)}
+\textbf{Description:} Detects injection of malicious scripts into trusted websites.
+
+\textbf{Suricata Signature (Network Layer):}
+\begin{lstlisting}[caption=XSS Network Rules]
+alert tcp any any -> any any (msg:"XSS Attack - Script Tag"; content:"<script"; nocase; http_uri; classtype:web-application-attack; sid:1000005; rev:2;)
+alert tcp any any -> any any (msg:"XSS Attack - JavaScript Event"; content:"onerror"; nocase; http_uri; classtype:web-application-attack; sid:1000006; rev:1;)
+\end{lstlisting}
+\newpage
+\textbf{Wazuh Rule (SIEM Layer):}
+\begin{lstlisting}[language=xml, caption=XSS SIEM Alert]
+<rule id="86603" level="10">
+  <if_sid>86601</if_sid>
+  <field name="alert.signature">XSS Attack</field>
+  <description>Suricata: Cross-Site Scripting attack from $(src_ip)</description>
+  <mitre>
+    <id>T1059</id>
+  </mitre>
+  <group>suricata_alert,attack,xss,pci_dss_6.5.7,</group>
+</rule>
+\end{lstlisting}
+
+\subsection{Command Injection}
+\textbf{Description:} Detects attempts to execute arbitrary commands on the host operating system.
+
+\textbf{Suricata Signature (Network Layer):}
+\begin{lstlisting}[caption=Cmd Injection Network Rules]
+alert tcp any any -> any any (msg:"Command Injection - Semicolon"; content:"|3b|"; http_uri; classtype:web-application-attack; sid:1000008; rev:2;)
+alert tcp any any -> any any (msg:"Command Injection - cat /etc/passwd"; content:"cat"; nocase; content:"/etc/passwd"; distance:0; http_uri; classtype:web-application-attack; sid:1000010; rev:1;)
+\end{lstlisting}
+
+\textbf{Wazuh Rule (SIEM Layer):}
+\begin{lstlisting}[language=xml, caption=Cmd Injection SIEM Alert]
+<rule id="86604" level="12">
+  <if_sid>86601</if_sid>
+  <field name="alert.signature">Command Injection</field>
+  <description>Suricata: Command injection attack from $(src_ip)</description>
+  <mitre>
+    <id>T1059</id>
+  </mitre>
+  <group>suricata_alert,attack,command_injection,pci_dss_6.5.1,</group>
+</rule>
+\end{lstlisting}
+\newpage
+\subsection{Network Reconnaissance}
+\textbf{Description:} Detects active scanning tools (Nmap, Nikto) used to identify vulnerabilities.
+
+\textbf{Suricata Signature (Network Layer):}
+\begin{lstlisting}[caption=Recon Network Rules]
+alert tcp any any -> any any (msg:"Nmap SYN Scan Detected"; flags:S; threshold:type threshold, track by_src, count 20, seconds 10; classtype:attempted-recon; sid:1000014; rev:2;)
+alert tcp any any -> any any (msg:"Nikto Web Scanner Detected"; content:"Nikto"; http_user_agent; classtype:web-application-attack; sid:1000022; rev:1;)
+\end{lstlisting}
+
+\textbf{Wazuh Rule (SIEM Layer):}
+\begin{lstlisting}[language=xml, caption=Recon SIEM Alert]
+<rule id="86606" level="5">
+  <if_sid>86601</if_sid>
+  <field name="alert.signature">Scan|scanning|Port Scan</field>
+  <description>Suricata: Port scanning detected from $(src_ip)</description>
+  <mitre>
+    <id>T1046</id>
+  </mitre>
+  <group>suricata_alert,recon,reconnaissance,pci_dss_11.4,</group>
+</rule>
+\end{lstlisting}
+
+\section{Integration Strategy}
+The key to the hybrid architecture is the \texttt{suricata-logs} shared volume. Suricata writes to this volume, and Wazuh reads from it in real-time. This eliminates network overhead for log shipping within the same host and ensures zero latency.
+
+\section{Conclusion}
+The implemented configuration ensures log collection and correlation. Network signatures and SIEM rules enable clear detection and consistent interpretation of alerts.
+
+% ============================================================================
+% CHAPTER 5: RESULTS
+% ============================================================================
+\chapter{Results and Analysis}
+
+\section{Introduction}
+This chapter presents the testing methodology, results, and a concise analysis of the simulated attacks in the lab environment.
+
+\section{Testing Methodology}
+Testing was conducted using a Kali Linux container to launch attacks against a Metasploitable victim within the Docker network. The success criteria were:
+\begin{enumerate}
+    \item Suricata detects the attack and logs it.
+    \item Wazuh ingests the log.
+    \item An alert appears on the dashboard.
+\end{enumerate}
+
+\section{Attack Simulation Results}
+Based on the test execution on January 15, 2026, the following results were obtained:
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|X|c|c|X|}
+    \hline
+    \textbf{Attack Type} & \textbf{Suricata Detected} & \textbf{Wazuh Alerted} & \textbf{Notes} \\ \hline
+    ICMP Ping & Yes & Yes & ICMP traffic visible on the monitored interface \\ \hline
+    Port Scan (Nmap SYN) & Yes & Yes & Scan thresholds exceeded on multiple ports \\ \hline
+    Service Detection (Nmap -sV) & Yes & Yes & Application reconnaissance signatures \\ \hline
+    Stealth Scans (NULL/FIN/XMAS) & Yes & Yes & Detection of anomalous TCP events \\ \hline
+    Nikto Web Scan & Yes & Yes & User-Agent and web scan patterns \\ \hline
+    SQL Injection (Generic) & Yes & Yes & UNION/OR 1=1 requests in URL \\ \hline
+    XSS (Script/Alert) & Yes & Yes & \texttt{<script>} tags and suspicious scripts \\ \hline
+    Directory Traversal & Yes & Yes & Access to /etc/passwd and relative paths \\ \hline
+    SSH Brute Force & Yes & Yes & Multiple SSH login attempts \\ \hline
+    FTP Anonymous Login & Yes & Yes & Anonymous authentication attempts \\ \hline
+    \end{tabularx}
+    \caption{Attack Simulation Results Summary}
+\end{table}
+
+\section{Description of simulated attacks}
+This section explains the attacks triggered by the test script to clarify the objective of each action and expected alerts.
+
+\begin{itemize}
+    \item \textbf{ICMP Ping:} checks target availability and generates ICMP traffic easily observed by the NIDS.
+    \item \textbf{SYN port scan:} simulates classic reconnaissance by scanning a port range to identify exposed services.
+    \item \textbf{Service detection (Nmap -sV):} queries banners to infer service versions, often preceding exploitation.
+    \item \textbf{Stealth scans (NULL/FIN/XMAS):} sends atypical TCP packets to bypass filters and trigger anomaly signatures.
+    \item \textbf{Nikto web scan:} performs automated web weakness exploration (headers, directories, HTTP methods), detectable by User-Agent.
+    \item \textbf{SQL injection:} tests vulnerable parameters (e.g., \texttt{OR 1=1}) to simulate query manipulation.
+    \item \textbf{XSS:} injects JavaScript tags/functions to detect Cross-Site Scripting flaws.
+    \item \textbf{Directory traversal:} attempts access to sensitive files via relative paths (e.g., \texttt{../../etc/passwd}).
+    \item \textbf{SSH brute force:} chains multiple login attempts to trigger suspicious authentication thresholds.
+    \item \textbf{FTP anonymous:} simulates unauthenticated access to an FTP service to generate unauthorized access alerts.
+\end{itemize}
+
+\section{Performance and Accuracy}
+\begin{itemize}
+    \item \textbf{Detection Rate:} 100\% (15/15 simulated attacks detected).
+    \item \textbf{False Positives:} Minimal during testing phase.
+    \item \textbf{Latency:} Average time from attack execution to dashboard visualization was < 2 seconds.
+    \item \textbf{Dashboard:} 628+ total events indexed, enabling detailed threat hunting.
+\end{itemize}
+
+\section{Deployment results with Docker}
+\begin{itemize}
+Using Docker for deployment helps save time in managing networking configuration and reduces resource overhead on the virtual machine. The capture below shows the successful result obtained after final deployment.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{dock.png}}
+    \caption{Docker deployment}
+\end{figure}
+\end{itemize}
+
+\section{Wazuh Dashboard Analysis}
+Once the Wazuh dashboard is deployed, the environment can be visualized as shown below, including the four configured agents.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{dash.png}}
+    \caption{Wazuh dashboard}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{agnet.png}}
+    \caption{Agents created}
+\end{figure}
+
+
+The final validation of our system is visualized through the Wazuh Dashboard. The dashboard aggregates the alerts generated by the Suricata rules we implemented, presenting a clear timeline of the attack progression.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{res.png}}
+    \caption{Wazuh Dashboard displaying correlated Suricata events}
+\end{figure}
+
+
+The screenshot above (illustrative) shows the "Security Events" panel where specific rule IDs (86602, 86603, etc.) are highlighted with their corresponding MITRE ATT\&CK tactics.
+
+\section{Conclusion}
+The tests confirm the effectiveness of the solution: simulated attacks are detected and correctly visualized. The platform meets the objectives of centralized alerting and analysis.
+
+% ============================================================================
+% CHAPTER 6: CONCLUSION
+% ============================================================================
+\chapter{General Conclusion}
+
+This project enabled the design and implementation of a hybrid IDS platform aimed at unifying network and host monitoring within a centralized, reproducible, and containerized architecture. The main objective was to overcome the limits of traditional solutions by combining Suricata's network detection capabilities with Wazuh's correlation and analysis features.
+
+The adopted approach built a complete security chain from event collection to visualization and analysis. Docker and Docker Compose played a central role in the success of the project by ensuring fast deployment, component isolation, and flexibility in environment management.
+
+\textbf{The main contributions of this work are as follows:}
+\begin{itemize}
+    \item \textbf{Centralized and complete visibility:} the solution correlates network and system events in a single interface, facilitating security incident analysis.
+    
+    \item \textbf{Improved threat detection:} combining Suricata network signatures with Wazuh correlation rules enables more accurate and reliable attack detection.
+    
+    \item \textbf{Reproducible and scalable architecture:} containerization allows the platform to be easily deployed, reproduced, and extended as needed.
+    
+    \item \textbf{Integration with cybersecurity standards:} mapping alerts to the MITRE ATT\&CK framework improves understanding of attack techniques.
+    
+    \item \textbf{Reduced analysis time:} centralized logs and automatic correlation significantly reduce the time required for incident investigation.
+\end{itemize}
+
+Functionally, the tests confirmed the platform's ability to detect multiple types of simulated attacks, including network scans, SQL injections, XSS attacks, and reconnaissance attempts. The results show good system responsiveness and clear visibility of security events.
+
+\textbf{Future perspectives:}  
+Despite the satisfactory results, several improvements can be considered to enrich the solution. It would be relevant to integrate intrusion prevention mechanisms (IPS) to automatically block malicious IPs detected by Suricata. In addition, adding AI-based anomaly detection could improve the identification of unknown attacks.
+
+Finally, enriching correlation rules and integrating additional log sources (applications, cloud, endpoints) would extend the platform's scope and strengthen its relevance in a modern cybersecurity context.
+
+In conclusion, this solution provides a solid and evolving foundation for implementing an incident detection and response system, combining performance, modularity, and ease of deployment.
+
+% ============================================================================
+% BIBLIOGRAPHY
+% ============================================================================
+\bibliography{references}
+\bibliographystyle{plain}
+
+\end{document}

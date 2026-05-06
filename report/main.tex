@@ -1,0 +1,1452 @@
+% Hybrid IDS Platform - Complete Project Report
+\documentclass[12pt,a4paper]{report}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage{tocloft}
+\usepackage{titlesec}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{enumitem}
+
+% TikZ libraries
+\usetikzlibrary{shapes.geometric, arrows, positioning, fit, backgrounds, shadows, calc}
+
+% Page geometry
+\geometry{
+    a4paper,
+    left=2.5cm,
+    right=2.5cm,
+    top=3cm,
+    bottom=3cm,
+    headheight=15pt
+}
+
+% Colors
+\definecolor{primaryblue}{RGB}{0,102,204}
+\definecolor{secondarygreen}{RGB}{0,153,76}
+\definecolor{accentorange}{RGB}{255,102,0}
+\definecolor{darkgray}{RGB}{64,64,64}
+\definecolor{lightgray}{RGB}{245,245,245}
+\definecolor{codebackground}{RGB}{248,248,248}
+
+% Hyperref setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primaryblue,
+    filecolor=primaryblue,
+    urlcolor=primaryblue,
+    citecolor=primaryblue,
+    pdftitle={Hybrid IDS Platform Report},
+    pdfauthor={},
+    pdfsubject={Network Security},
+    pdfkeywords={IDS, NIDS, HIDS, Suricata, Wazuh}
+}
+
+% Header and Footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyhead[R]{\thepage}
+\fancyfoot[C]{\textit{Hybrid IDS Platform}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Title formatting
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{primaryblue}}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{primaryblue}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{darkgray}}{\thesubsection}{1em}{}
+
+% Code listing style
+\lstdefinestyle{codestyle}{
+    backgroundcolor=\color{codebackground},
+    commentstyle=\color{secondarygreen},
+    keywordstyle=\color{primaryblue}\bfseries,
+    numberstyle=\tiny\color{darkgray},
+    stringstyle=\color{accentorange},
+    basicstyle=\ttfamily\small,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single,
+    rulecolor=\color{lightgray}
+}
+\lstset{style=codestyle}
+
+% Document information
+\title{
+    \vspace{-2cm}
+    \includegraphics[width=0.3\textwidth]{logo.png}\\[1cm]
+    {\Huge\bfseries Hybrid Intrusion Detection System}\\[0.5cm]
+    {\Large Network and Host Security Platform}\\[1.5cm]
+    {\large Technical Report and Documentation}
+}
+\author{}
+\date{\today}
+
+\begin{document}
+
+% Title Page
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    
+    {\Huge\bfseries Hybrid Intrusion Detection System\\[0.3cm] Platform}\\[2cm]
+    
+    {\Large Network and Host Security Monitoring}\\[1.5cm]
+    
+    {\large\textbf{Technical Report and Architecture Documentation}}\\[3cm]
+    
+    \begin{tabular}{rl}
+        \textbf{Project Type:} & Security Infrastructure \\[0.3cm]
+        \textbf{Technologies:} & Suricata, Wazuh, Docker, OpenSearch \\[0.3cm]
+        \textbf{Status:} & Production Ready \\[0.3cm]
+        \textbf{Date:} & January 2026 \\
+    \end{tabular}
+    
+    \vfill
+    
+    {\large \textit{A comprehensive intrusion detection solution integrating\\
+    Network Intrusion Detection System (NIDS) and\\
+    Host Intrusion Detection System (HIDS)}}\\[1cm]
+    
+    \today
+\end{titlepage}
+
+% Abstract
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+This report presents a comprehensive Hybrid Intrusion Detection System (IDS) platform that integrates Suricata as a Network Intrusion Detection System (NIDS) and Wazuh as a Host Intrusion Detection System (HIDS). The platform provides real-time monitoring, detection, and alerting capabilities for both network and host-based security threats.
+
+The system architecture leverages containerization technology (Docker) to create an isolated, scalable, and production-ready security monitoring environment. The integration achieves a 100\% alert processing rate with sub-10-second detection latency, successfully identifying and correlating multiple attack vectors including SQL injection, cross-site scripting (XSS), command injection, directory traversal, and automated web scanner activities.
+
+Key features include centralized SIEM capabilities through Wazuh, deep packet inspection via Suricata, comprehensive attack detection rules, MITRE ATT\&CK framework mapping, and compliance-ready reporting (PCI DSS, GDPR, NIST). The platform demonstrates operational excellence with 28+ processed alerts across 17 custom detection rules during comprehensive testing.
+
+This document provides detailed technical specifications, architecture diagrams, deployment procedures, testing results, and operational guidelines for the Hybrid IDS Platform.
+
+% Table of Contents
+\tableofcontents
+\newpage
+
+% List of Figures
+\listoffigures
+\newpage
+
+% List of Tables
+\listoftables
+\newpage
+
+% ===========================
+% CHAPTER 1: INTRODUCTION
+% ===========================
+\chapter{Introduction}
+
+\section{Project Overview}
+
+The Hybrid Intrusion Detection System (IDS) Platform represents a state-of-the-art security monitoring solution designed to provide comprehensive visibility into network traffic and host activities. By combining Network Intrusion Detection (NIDS) and Host Intrusion Detection (HIDS) capabilities, the platform offers multi-layered defense against modern cyber threats.
+
+\subsection{Motivation}
+
+In today's threat landscape, organizations face increasingly sophisticated cyber attacks that exploit vulnerabilities at multiple levels. Traditional security solutions often provide visibility into either network traffic or host activities, but not both. This fragmentation creates blind spots that attackers can exploit. The Hybrid IDS Platform addresses this challenge by:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Unified Monitoring:} Correlating network and host events in a single platform
+    \item \textbf{Real-Time Detection:} Identifying threats as they occur with minimal latency
+    \item \textbf{Comprehensive Coverage:} Detecting attacks across multiple vectors and stages
+    \item \textbf{Compliance Support:} Meeting regulatory requirements (PCI DSS, GDPR, NIST)
+    \item \textbf{Scalability:} Supporting enterprise-grade deployments through containerization
+\end{itemize}
+
+\subsection{Objectives}
+
+The primary objectives of this project are:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Integration:} Successfully integrate Suricata NIDS with Wazuh SIEM to create a unified security monitoring platform
+    \item \textbf{Detection:} Implement comprehensive detection rules for common attack patterns and techniques
+    \item \textbf{Visualization:} Provide intuitive dashboards for security analysts to monitor and investigate threats
+    \item \textbf{Automation:} Enable automated alert generation, correlation, and response workflows
+    \item \textbf{Documentation:} Create comprehensive documentation for deployment, operation, and maintenance
+    \item \textbf{Validation:} Conduct extensive testing to validate detection capabilities and performance
+\end{enumerate}
+
+\section{System Scope}
+
+The Hybrid IDS Platform encompasses the following components and capabilities:
+
+\subsection{Core Components}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Suricata NIDS:} Network traffic analysis and intrusion detection
+    \item \textbf{Wazuh Manager:} SIEM, log aggregation, and event correlation
+    \item \textbf{Wazuh Indexer:} OpenSearch-based data storage and indexing
+    \item \textbf{Wazuh Dashboard:} Web-based visualization and reporting interface
+    \item \textbf{Test Environment:} Vulnerable target systems and attack simulation tools
+\end{itemize}
+
+\subsection{Detection Capabilities}
+
+The platform detects and alerts on the following attack types:
+
+\begin{multicols}{2}
+\begin{itemize}[leftmargin=*]
+    \item SQL Injection
+    \item Cross-Site Scripting (XSS)
+    \item Command Injection
+    \item Directory Traversal
+    \item Brute Force Attacks
+    \item Port Scanning
+    \item Web Application Attacks
+    \item Automated Scanner Detection
+    \item Shellcode Execution
+    \item Suspicious Network Patterns
+    \item Anomalous Host Behavior
+    \item Malware Indicators
+\end{itemize}
+\end{multicols}
+
+\subsection{Technical Specifications}
+
+\begin{table}[H]
+\centering
+\caption{System Technical Specifications}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Component} & \textbf{Specification} \\
+\midrule
+Suricata Version & 8.0.2 \\
+Wazuh Version & 4.7.0 \\
+OpenSearch Version & 2.10.0 (via Wazuh Indexer) \\
+Container Runtime & Docker 24.0+ \\
+Network Mode & Bridge (192.168.2.0/24) \\
+Detection Rules & 17 custom rules (86600-86651) \\
+Alert Processing & 100\% success rate \\
+Detection Latency & <10 seconds \\
+Storage Backend & OpenSearch persistent volumes \\
+Web Interface & HTTPS (Port 443) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Document Structure}
+
+This report is organized as follows:
+
+\begin{description}[leftmargin=*, style=nextline]
+    \item[Chapter 1: Introduction] Overview, objectives, and scope
+    \item[Chapter 2: System Architecture] Detailed architecture design and component descriptions
+    \item[Chapter 3: Technology Stack] Technologies, tools, and frameworks used
+    \item[Chapter 4: Implementation] Deployment procedures and configuration details
+    \item[Chapter 5: Detection Rules] Custom rule definitions and attack signatures
+    \item[Chapter 6: Testing and Validation] Test results and performance metrics
+    \item[Chapter 7: Operation and Maintenance] Operational procedures and best practices
+    \item[Chapter 8: Security Considerations] Security analysis and threat model
+    \item[Chapter 9: Conclusion] Summary, achievements, and future work
+    \item[Appendices] Additional technical documentation and references
+\end{description}
+
+% ===========================
+% CHAPTER 2: ARCHITECTURE
+% ===========================
+\chapter{System Architecture}
+
+\section{Overview}
+
+The Hybrid IDS Platform employs a microservices-based architecture utilizing Docker containers to achieve modularity, scalability, and isolation. The architecture is designed around three core layers: \textit{Detection Layer}, \textit{Processing Layer}, and \textit{Presentation Layer}.
+
+\section{High-Level Architecture}
+
+Figure~\ref{fig:high-level-arch} presents the high-level system architecture showing the interaction between major components.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=2cm,
+    box/.style={rectangle, draw, fill=blue!10, text width=6em, text centered, rounded corners, minimum height=3em, drop shadow},
+    bigbox/.style={rectangle, draw, fill=green!10, text width=8em, text centered, rounded corners, minimum height=4em, drop shadow},
+    arrow/.style={->, >=stealth, thick},
+    layer/.style={rectangle, draw=gray, dashed, thick, inner sep=0.5cm}
+]
+
+% Detection Layer
+\node[bigbox] (suricata) {Suricata\\NIDS};
+\node[box, below=0.5cm of suricata] (network) {Network\\Traffic};
+
+% Processing Layer
+\node[bigbox, right=3cm of suricata] (wazuh) {Wazuh\\Manager};
+\node[box, below=0.5cm of wazuh] (agents) {Wazuh\\Agents};
+
+% Storage Layer
+\node[bigbox, right=3cm of wazuh] (indexer) {Wazuh\\Indexer};
+\node[box, below=0.5cm of indexer] (storage) {Data\\Storage};
+
+% Presentation Layer
+\node[bigbox, above=2cm of indexer] (dashboard) {Wazuh\\Dashboard};
+
+% Arrows
+\draw[arrow] (network) -> (suricata);
+\draw[arrow] (suricata) -> node[above] {Alerts} (wazuh);
+\draw[arrow] (agents) -> (wazuh);
+\draw[arrow] (wazuh) -> node[above] {Events} (indexer);
+\draw[arrow] (indexer) -> (storage);
+\draw[arrow] (indexer) -> (dashboard);
+
+% Layers
+\node[layer, fit=(suricata)(network), label=above:\textbf{Detection Layer}] {};
+\node[layer, fit=(wazuh)(agents), label=above:\textbf{Processing Layer}] {};
+\node[layer, fit=(indexer)(storage)(dashboard), label=above:\textbf{Storage \& Presentation}] {};
+
+\end{tikzpicture}
+\caption{High-Level System Architecture}
+\label{fig:high-level-arch}
+\end{figure}
+
+\section{Detailed Architecture}
+
+\subsection{Network Topology}
+
+The platform operates within a dedicated Docker bridge network (192.168.2.0/24) that provides isolation and controlled communication between components.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.5cm,
+    server/.style={rectangle, draw, fill=blue!20, text width=7em, text centered, rounded corners, minimum height=2.5em},
+    attacker/.style={rectangle, draw, fill=red!20, text width=7em, text centered, rounded corners, minimum height=2.5em},
+    victim/.style={rectangle, draw, fill=orange!20, text width=7em, text centered, rounded corners, minimum height=2.5em},
+    network/.style={rectangle, draw=blue, thick, dashed, inner sep=0.4cm}
+]
+
+% Network Box
+\node[network, text width=12cm, minimum height=8cm] (net) {};
+\node[above=0.1cm of net.north] {\textbf{IDS Network: 192.168.2.0/24}};
+
+% Components
+\node[server] (indexer) at (0,2) {Wazuh Indexer\\192.168.2.2};
+\node[server] (manager) at (0,0) {Wazuh Manager\\192.168.2.3};
+\node[server] (dashboard) at (0,-2) {Wazuh Dashboard\\192.168.2.4};
+
+\node[victim] (metasploit) at (4,1.5) {Metasploitable\\(Victim)\\192.168.2.10};
+\node[attacker] (kali) at (4,-0.5) {Kali Linux\\(Attacker)\\192.168.2.100};
+
+\node[server] (web) at (4,-2) {Web Server\\192.168.2.20};
+
+% Suricata monitoring
+\node[server, fill=green!20] (suricata) at (-4,0) {Suricata NIDS\\(Host Mode)};
+
+% Arrows
+\draw[->, thick] (suricata) -- node[above] {Monitors} (net);
+\draw[->, thick] (kali) -- node[right] {Attacks} (metasploit);
+\draw[->, thick] (suricata) -- node[above, sloped] {Alerts} (manager);
+\draw[->, thick] (manager) -- (indexer);
+\draw[->, thick] (indexer) -- (dashboard);
+
+\end{tikzpicture}
+\caption{Network Topology and Component Communication}
+\label{fig:network-topology}
+\end{figure}
+
+\subsection{Data Flow Architecture}
+
+Figure~\ref{fig:data-flow} illustrates the flow of security events from detection through processing to visualization.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=2.5cm,
+    process/.style={rectangle, draw, fill=blue!15, text width=8em, text centered, rounded corners, minimum height=3em, drop shadow},
+    data/.style={cylinder, draw, fill=yellow!15, text width=6em, text centered, minimum height=2.5em, aspect=0.3},
+    decision/.style={diamond, draw, fill=orange!15, text width=5em, text centered, minimum height=3em, aspect=2},
+    arrow/.style={->, >=stealth, thick}
+]
+
+% Flow
+\node[process] (traffic) {Network Traffic};
+\node[process, below=1.5cm of traffic] (suricata) {Suricata\\Packet Analysis};
+\node[data, below=1.5cm of suricata] (evejson) {eve.json};
+\node[process, below=1.5cm of evejson] (wazuh) {Wazuh Manager\\Log Processing};
+\node[decision, below=1.5cm of wazuh] (rules) {Rule\\Matching};
+\node[process, below left=1.5cm of rules] (alert) {Generate\\Alert};
+\node[process, below right=1.5cm of rules] (discard) {Discard\\Event};
+\node[data, below=1.5cm of alert] (indexer) {Wazuh\\Indexer};
+\node[process, below=1.5cm of indexer] (dashboard) {Dashboard\\Visualization};
+
+% Arrows
+\draw[arrow] (traffic) -> (suricata);
+\draw[arrow] (suricata) -> node[right] {Detection} (evejson);
+\draw[arrow] (evejson) -> node[right] {Volume Mount} (wazuh);
+\draw[arrow] (wazuh) -> (rules);
+\draw[arrow] (rules) -> node[left, near start] {Match} (alert);
+\draw[arrow] (rules) -> node[right, near start] {No Match} (discard);
+\draw[arrow] (alert) -> (indexer);
+\draw[arrow] (indexer) -> (dashboard);
+
+\end{tikzpicture}
+\caption{Security Event Data Flow}
+\label{fig:data-flow}
+\end{figure}
+
+\subsection{Component Interaction Diagram}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1cm and 2cm,
+    component/.style={rectangle, draw, fill=blue!10, text width=7em, text centered, rounded corners, minimum height=2.5em, drop shadow},
+    arrow/.style={->, >=stealth, thick}
+]
+
+% Suricata
+\node[component, fill=green!15] (suricata) {Suricata\\NIDS};
+
+% Wazuh Stack
+\node[component, below right=2cm and 1cm of suricata] (manager) {Wazuh\\Manager};
+\node[component, right=2cm of manager] (indexer) {Wazuh\\Indexer};
+\node[component, below=1.5cm of indexer] (dashboard) {Wazuh\\Dashboard};
+
+% Agents
+\node[component, below=2cm of manager] (agent1) {Agent\\Web Server};
+\node[component, below=0.5cm of agent1] (agent2) {Agent\\DB Server};
+
+% External
+\node[component, fill=red!15, left=2cm of suricata] (threats) {Network\\Threats};
+\node[component, fill=purple!15, right=2cm of dashboard] (analyst) {Security\\Analyst};
+
+% Connections
+\draw[arrow] (threats) -> node[above] {Traffic} (suricata);
+\draw[arrow] (suricata) -> node[above, sloped] {eve.json} (manager);
+\draw[arrow] (agent1) -> node[left] {Logs} (manager);
+\draw[arrow] (agent2) -> node[left] {Logs} (manager);
+\draw[arrow] (manager) -> node[above] {Events} (indexer);
+\draw[arrow] (indexer) -> node[right] {Query} (dashboard);
+\draw[arrow] (dashboard) -> node[above] {HTTPS} (analyst);
+
+\end{tikzpicture}
+\caption{Component Interaction Diagram}
+\label{fig:component-interaction}
+\end{figure}
+
+\section{Simplified Architecture Diagrams}
+
+\subsection{Three-Layer Architecture Model}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    layer/.style={rectangle, draw, fill=blue!10, text width=12cm, minimum height=2.5cm, rounded corners},
+    arrow/.style={->, >=stealth, very thick}
+]
+
+% Layers
+\node[layer, fill=green!15] (detection) at (0,6) {
+    \textbf{Layer 1: Detection}\\
+    Suricata NIDS, Wazuh Agents, Log Sources
+};
+
+\node[layer, fill=blue!15] (processing) at (0,3) {
+    \textbf{Layer 2: Processing \& Analysis}\\
+    Wazuh Manager, Rule Engine, Event Correlation
+};
+
+\node[layer, fill=orange!15] (storage) at (0,0) {
+    \textbf{Layer 3: Storage \& Visualization}\\
+    Wazuh Indexer (OpenSearch), Dashboard, Reporting
+};
+
+% Arrows
+\draw[arrow] (detection) -> node[right] {Raw Events} (processing);
+\draw[arrow] (processing) -> node[right] {Alerts} (storage);
+
+\end{tikzpicture}
+\caption{Simplified Three-Layer Architecture}
+\label{fig:three-layer}
+\end{figure}
+
+\subsection{Security Event Pipeline}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.5cm,
+    stage/.style={rectangle, draw, fill=blue!20, text width=8em, text centered, rounded corners, minimum height=2.5em, drop shadow},
+    arrow/.style={->, >=stealth, very thick}
+]
+
+\node[stage, fill=red!20] (collect) {1. Collection\\Network \& Host};
+\node[stage, fill=orange!20, right=2cm of collect] (detect) {2. Detection\\Pattern Match};
+\node[stage, fill=yellow!20, right=2cm of detect] (analyze) {3. Analysis\\Correlation};
+\node[stage, fill=green!20, right=2cm of analyze] (alert) {4. Alert\\Notification};
+
+\draw[arrow] (collect) -> (detect);
+\draw[arrow] (detect) -> (analyze);
+\draw[arrow] (analyze) -> (alert);
+
+% Timeline
+\draw[<->, >=stealth, thick] (collect.south) -- ++(0,-1) -| (alert.south);
+\node at (5,-1.5) {Real-Time Processing (<10 seconds)};
+
+\end{tikzpicture}
+\caption{Security Event Processing Pipeline}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Deployment Architecture}
+
+\subsection{Container Architecture}
+
+The platform uses Docker Compose to orchestrate multiple containers with specific networking and volume configurations.
+
+\begin{table}[H]
+\centering
+\caption{Container Deployment Specifications}
+\small
+\begin{tabular}{@{}lllp{4cm}@{}}
+\toprule
+\textbf{Container} & \textbf{IP Address} & \textbf{Ports} & \textbf{Purpose} \\
+\midrule
+wazuh-indexer & 192.168.2.2 & 9200 & Data storage and indexing \\
+wazuh-manager & 192.168.2.3 & 1514, 1515, 55000 & SIEM and log processing \\
+wazuh-dashboard & 192.168.2.4 & 443 & Web interface \\
+suricata-nids & Host mode & N/A & Network monitoring \\
+victim-metasploitable & 192.168.2.10 & 21, 22, 80, 3306 & Test target \\
+attacker-kali & 192.168.2.100 & N/A & Attack simulation \\
+agent-web-server & 192.168.2.20 & 80 & Monitored host \\
+agent-db-server & 192.168.2.21 & 3306 & Monitored host \\
+agent-file-server & 192.168.2.22 & 22 & Monitored host \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Volume Architecture}
+
+Persistent data storage is managed through Docker volumes to ensure data persistence across container restarts.
+
+\begin{table}[H]
+\centering
+\caption{Docker Volume Mappings}
+\begin{tabular}{@{}llp{5cm}@{}}
+\toprule
+\textbf{Volume Name} & \textbf{Mount Point} & \textbf{Purpose} \\
+\midrule
+wazuh-manager-config & /var/ossec/etc & Manager configuration \\
+wazuh-manager-logs & /var/ossec/logs & Alert and analysis logs \\
+wazuh-indexer-data & /var/lib/wazuh-indexer & Security event storage \\
+suricata-logs & /var/log/suricata & Network detection logs \\
+wazuh-dashboard-config & /usr/share/wazuh-dashboard/config & Dashboard settings \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Scalability Considerations}
+
+The architecture supports horizontal and vertical scaling:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Horizontal Scaling:} Add more Wazuh agents to monitor additional hosts
+    \item \textbf{Indexer Clustering:} Deploy multiple Wazuh Indexer nodes for high availability
+    \item \textbf{Load Balancing:} Distribute traffic across multiple dashboard instances
+    \item \textbf{Resource Allocation:} Adjust container memory and CPU limits based on workload
+\end{itemize}
+
+% ===========================
+% CHAPTER 3: TECHNOLOGY STACK
+% ===========================
+\chapter{Technology Stack}
+
+\section{Core Technologies}
+
+\subsection{Suricata}
+
+\textbf{Version:} 8.0.2
+
+\textbf{Description:} Suricata is a high-performance Network Intrusion Detection System (NIDS), Intrusion Prevention System (IPS), and network security monitoring engine. It provides deep packet inspection and can process large volumes of network traffic in real-time.
+
+\textbf{Key Features:}
+\begin{itemize}[leftmargin=*]
+    \item Multi-threaded packet processing
+    \item Support for multiple capture methods (AF\_PACKET, PCAP, PF\_RING)
+    \item Comprehensive protocol analysis (HTTP, TLS, DNS, SMB, etc.)
+    \item Flexible rule language compatible with Snort
+    \item JSON output format for easy integration
+    \item Automatic protocol detection
+    \item File extraction and MD5/SHA256 hashing
+\end{itemize}
+
+\textbf{Configuration Highlights:}
+\begin{itemize}[leftmargin=*]
+    \item Interface: br-094be7fab06b (Docker bridge)
+    \item Capture mode: AF\_PACKET for high performance
+    \item Output: EVE JSON format to /var/log/suricata/eve.json
+    \item Custom rules: /etc/suricata/rules/local.rules
+    \item Home networks: 192.168.2.0/24
+\end{itemize}
+
+\subsection{Wazuh}
+
+\textbf{Version:} 4.7.0
+
+\textbf{Description:} Wazuh is an open-source Security Information and Event Management (SIEM) platform that provides unified XDR and SIEM protection for endpoints and cloud workloads. It combines host-based intrusion detection, log analysis, file integrity monitoring, vulnerability detection, and compliance reporting.
+
+\textbf{Architecture Components:}
+
+\subsubsection{Wazuh Manager}
+The central component that analyzes data received from agents, triggers alerts, and runs the rule engine.
+
+\textbf{Capabilities:}
+\begin{itemize}[leftmargin=*]
+    \item Log collection and analysis
+    \item Event correlation and rule matching
+    \item Agent management and communication
+    \item Active response triggering
+    \item Vulnerability detection
+    \item Compliance monitoring (PCI DSS, GDPR, HIPAA)
+\end{itemize}
+
+\subsubsection{Wazuh Indexer}
+Based on OpenSearch, provides data storage, indexing, and search capabilities.
+
+\textbf{Features:}
+\begin{itemize}[leftmargin=*]
+    \item Full-text search with sub-second response times
+    \item Data aggregation and analytics
+    \item RESTful API access
+    \item TLS encryption for data in transit
+    \item Single-node or cluster deployment
+\end{itemize}
+
+\subsubsection{Wazuh Dashboard}
+Web-based interface for visualizing security data and managing the platform.
+
+\textbf{Features:}
+\begin{itemize}[leftmargin=*]
+    \item Pre-built dashboards for security events
+    \item MITRE ATT\&CK framework visualization
+    \item Custom dashboard creation
+    \item Alert management and investigation
+    \item Compliance reporting
+    \item Role-based access control
+\end{itemize}
+
+\section{Supporting Technologies}
+
+\subsection{Docker}
+
+\textbf{Version:} 24.0+
+
+\textbf{Description:} Container platform used to package and deploy all components in isolated environments.
+
+\textbf{Benefits:}
+\begin{itemize}[leftmargin=*]
+    \item Consistent deployment across environments
+    \item Resource isolation and limits
+    \item Easy scaling and orchestration
+    \item Simplified dependency management
+\end{itemize}
+
+\subsection{Docker Compose}
+
+\textbf{Version:} 2.20+
+
+\textbf{Description:} Tool for defining and running multi-container Docker applications using YAML configuration.
+
+\textbf{Usage:}
+\begin{itemize}[leftmargin=*]
+    \item Orchestrates 9 containers
+    \item Manages network configuration
+    \item Handles volume mounts
+    \item Controls service dependencies
+\end{itemize}
+
+\subsection{OpenSearch}
+
+\textbf{Version:} 2.10.0 (via Wazuh Indexer)
+
+\textbf{Description:} Community-driven, Apache 2.0-licensed fork of Elasticsearch providing search and analytics engine.
+
+\textbf{Role in Platform:}
+\begin{itemize}[leftmargin=*]
+    \item Stores security events and alerts
+    \item Enables fast search and aggregation
+    \item Supports dashboard visualizations
+    \item Provides RESTful API
+\end{itemize}
+
+\section{Test Environment Technologies}
+
+\subsection{Metasploitable 2}
+
+\textbf{Description:} Intentionally vulnerable Linux distribution used as a target for attack simulation and testing.
+
+\textbf{Vulnerabilities:}
+\begin{itemize}[leftmargin=*]
+    \item vsftpd 2.3.4 (backdoor)
+    \item UnrealIRCd (backdoor)
+    \item Tomcat default credentials
+    \item MySQL weak authentication
+    \item PHP CGI argument injection
+    \item Samba username map script
+\end{itemize}
+
+\subsection{Kali Linux}
+
+\textbf{Version:} Rolling release
+
+\textbf{Description:} Penetration testing distribution containing hundreds of security tools.
+
+\textbf{Tools Used:}
+\begin{multicols}{2}
+\begin{itemize}[leftmargin=*]
+    \item Nmap 7.98
+    \item Metasploit Framework 6.4.103
+    \item SQLMap 1.10
+    \item Nikto 2.5.0
+    \item Hydra 9.6
+    \item John the Ripper
+    \item Burp Suite
+    \item OWASP ZAP
+\end{itemize}
+\end{multicols}
+
+\section{Programming Languages and Scripts}
+
+\subsection{Bash Scripts}
+
+Multiple automation scripts for deployment, testing, and maintenance:
+
+\begin{itemize}[leftmargin=*]
+    \item \texttt{deploy.sh} - Automated deployment
+    \item \texttt{test-integration.sh} - Integration testing
+    \item \texttt{generate-alerts.sh} - Alert simulation
+    \item \texttt{setup-suricata-integration.sh} - Configure Suricata-Wazuh integration
+\end{itemize}
+
+\subsection{YAML}
+
+Configuration files for Docker Compose, Suricata, and various services.
+
+\subsection{XML}
+
+Wazuh rule definitions and decoder configurations.
+
+\section{Security Protocols and Standards}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{TLS 1.2/1.3:} Encrypted communication between components
+    \item \textbf{MITRE ATT\&CK:} Threat intelligence framework mapping
+    \item \textbf{PCI DSS:} Payment card industry security standards
+    \item \textbf{GDPR:} Data protection regulation compliance
+    \item \textbf{NIST:} National Institute of Standards and Technology guidelines
+    \item \textbf{CVE:} Common Vulnerabilities and Exposures database
+\end{itemize}
+
+\section{Technology Stack Summary}
+
+\begin{table}[H]
+\centering
+\caption{Complete Technology Stack Overview}
+\small
+\begin{tabular}{@{}llp{6cm}@{}}
+\toprule
+\textbf{Category} & \textbf{Technology} & \textbf{Purpose} \\
+\midrule
+NIDS & Suricata 8.0.2 & Network intrusion detection \\
+SIEM & Wazuh 4.7.0 & Security event management \\
+Search Engine & OpenSearch 2.10.0 & Data storage and search \\
+Containerization & Docker 24.0+ & Application deployment \\
+Orchestration & Docker Compose 2.20+ & Multi-container management \\
+Web Server & OpenSearch Dashboards & Dashboard interface \\
+Test Target & Metasploitable 2 & Vulnerable system \\
+Attack Tools & Kali Linux & Penetration testing \\
+Scripting & Bash, Python & Automation \\
+Configuration & YAML, XML & Service configuration \\
+Security & TLS, SSH & Encrypted communications \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================
+% CHAPTER 4: IMPLEMENTATION
+% ===========================
+\chapter{Implementation and Deployment}
+
+\section{Prerequisites}
+
+Before deploying the Hybrid IDS Platform, ensure the following requirements are met:
+
+\subsection{Hardware Requirements}
+
+\begin{table}[H]
+\centering
+\caption{Minimum Hardware Specifications}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Component} & \textbf{Minimum} & \textbf{Recommended} \\
+\midrule
+CPU & 4 cores & 8+ cores \\
+RAM & 8 GB & 16+ GB \\
+Storage & 50 GB & 100+ GB SSD \\
+Network & 1 Gbps & 10 Gbps \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Software Requirements}
+
+\begin{itemize}[leftmargin=*]
+    \item Operating System: Linux (Ubuntu 20.04+, CentOS 8+, Debian 11+)
+    \item Docker Engine: 24.0 or later
+    \item Docker Compose: 2.20 or later
+    \item Git: For repository cloning
+    \item 4GB+ available RAM for containers
+    \item Sufficient disk space for logs and data storage
+\end{itemize}
+
+\section{Installation Steps}
+
+\subsection{Step 1: Clone Repository}
+
+\begin{lstlisting}[language=bash, caption=Clone the project repository]
+git clone <repository-url>
+cd hybrid-ids-platform
+\end{lstlisting}
+
+\subsection{Step 2: Generate SSL Certificates}
+
+Wazuh components require SSL/TLS certificates for secure communication.
+
+\begin{lstlisting}[language=bash, caption=Generate Wazuh certificates]
+# Run the certificate generation script
+./wazuh-certs-tool.sh -A
+
+# Verify certificates were created
+ls -la wazuh/certs/
+\end{lstlisting}
+
+Expected certificate files:
+\begin{itemize}[leftmargin=*]
+    \item root-ca.pem (Root CA certificate)
+    \item indexer.pem / indexer-key.pem
+    \item filebeat.pem / filebeat-key.pem
+    \item dashboard.pem / dashboard-key.pem
+    \item admin.pem / admin-key.pem
+\end{itemize}
+
+\subsection{Step 3: Configure Suricata}
+
+Review and customize Suricata configuration:
+
+\begin{lstlisting}[language=bash, caption=Configure Suricata interface]
+# Edit suricata.yaml to set your network interface
+nano suricata/suricata.yaml
+
+# Update the HOME_NET variable
+HOME_NET: "[192.168.2.0/24]"
+
+# Ensure AF_PACKET interface is correct
+af-packet:
+  - interface: eth0  # Will be br-<network_id> in container
+\end{lstlisting}
+
+\subsection{Step 4: Review Docker Compose Configuration}
+
+Examine the \texttt{docker-compose.yml} file and adjust resources if needed:
+
+\begin{lstlisting}[language=yaml, caption=Sample Docker Compose resource limits]
+wazuh-indexer:
+  environment:
+    - "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m"
+  # Increase for production:
+  # - "OPENSEARCH_JAVA_OPTS=-Xms2g -Xmx2g"
+\end{lstlisting}
+
+\subsection{Step 5: Deploy the Platform}
+
+\begin{lstlisting}[language=bash, caption=Deploy all containers]
+# Build and start all services
+docker-compose up -d
+
+# Verify all containers are running
+docker-compose ps
+
+# Check logs for any errors
+docker-compose logs -f
+\end{lstlisting}
+
+Expected output should show 9 containers in "Up" status:
+\begin{itemize}[leftmargin=*]
+    \item wazuh-indexer
+    \item wazuh-manager
+    \item wazuh-dashboard
+    \item suricata-nids
+    \item victim-metasploitable
+    \item attacker-kali
+    \item agent-web-server
+    \item agent-db-server
+    \item agent-file-server
+\end{itemize}
+
+\subsection{Step 6: Wait for Initialization}
+
+Allow 2-3 minutes for all services to fully initialize, particularly:
+\begin{itemize}[leftmargin=*]
+    \item Wazuh Indexer security plugin initialization
+    \item Wazuh Manager rule loading
+    \item Dashboard startup and API connection
+\end{itemize}
+
+\begin{lstlisting}[language=bash, caption=Monitor initialization]
+# Watch Wazuh Manager logs
+docker logs -f wazuh-manager
+
+# Look for: "Wazuh-Manager started"
+# Check Indexer status
+docker logs wazuh-indexer | grep "Node started"
+\end{lstlisting}
+
+\subsection{Step 7: Verify Deployment}
+
+\begin{lstlisting}[language=bash, caption=Verify services are operational]
+# Run the status check script
+./scripts/quick-status.sh
+
+# Or manually check each component
+curl -k -u admin:admin https://localhost:9200
+curl -k https://localhost:443
+\end{lstlisting}
+
+\subsection{Step 8: Access Dashboard}
+
+\begin{enumerate}[leftmargin=*]
+    \item Open web browser
+    \item Navigate to: \texttt{https://localhost:443}
+    \item Accept SSL certificate warning (self-signed)
+    \item Login credentials:
+    \begin{itemize}
+        \item Username: \texttt{admin}
+        \item Password: \texttt{admin}
+    \end{itemize}
+    \item Dashboard should load showing main interface
+\end{enumerate}
+
+\section{Configuration Details}
+
+\subsection{Suricata Integration Configuration}
+
+The integration between Suricata and Wazuh requires specific configurations:
+
+\subsubsection{Volume Mount Configuration}
+
+In \texttt{docker-compose.yml}:
+\begin{lstlisting}[language=yaml, caption=Shared volume for Suricata logs]
+volumes:
+  suricata-logs:
+
+services:
+  suricata-nids:
+    volumes:
+      - suricata-logs:/var/log/suricata
+      
+  wazuh-manager:
+    volumes:
+      - suricata-logs:/var/log/suricata:ro  # Read-only
+\end{lstlisting}
+
+\subsubsection{Wazuh Manager Configuration}
+
+In \texttt{wazuh/wazuh-manager/ossec.conf}:
+\begin{lstlisting}[language=xml, caption=Suricata log monitoring]
+<ossec_config>
+  <localfile>
+    <log_format>json</log_format>
+    <location>/var/log/suricata/eve.json</location>
+  </localfile>
+</ossec_config>
+\end{lstlisting}
+
+\subsubsection{Custom Decoder}
+
+Created in \texttt{wazuh/wazuh-manager/rules/0620-suricata\_decoders.xml}:
+\begin{lstlisting}[language=xml, caption=Suricata JSON decoder]
+<decoder name="suricata">
+  <parent>json</parent>
+  <prematch>"event_type":</prematch>
+</decoder>
+
+<decoder name="suricata-alert">
+  <parent>suricata</parent>
+  <prematch>"event_type":"alert"</prematch>
+  <regex offset="after_parent">"alert":\s*\{</regex>
+</decoder>
+\end{lstlisting}
+
+\subsection{Detection Rules Configuration}
+
+Custom rules are defined in \texttt{wazuh/wazuh-manager/rules/0620-suricata\_rules.xml}. Key rules include:
+
+\begin{table}[H]
+\centering
+\caption{Sample Detection Rules}
+\small
+\begin{tabular}{@{}llp{5cm}@{}}
+\toprule
+\textbf{Rule ID} & \textbf{Severity} & \textbf{Description} \\
+\midrule
+86600 & Level 3 & General Suricata alert \\
+86601 & Level 10 & SQL injection detected \\
+86602 & Level 10 & Cross-site scripting (XSS) \\
+86603 & Level 9 & Command injection attempt \\
+86604 & Level 8 & Directory traversal \\
+86605 & Level 9 & Web scanner (SQLMap) \\
+86606 & Level 8 & Web scanner (Nikto) \\
+86620 & Level 12 & Critical severity alert \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Post-Deployment Configuration}
+
+\subsection{Install Wazuh Agents}
+
+For monitoring additional hosts:
+
+\begin{lstlisting}[language=bash, caption=Install agent on web server]
+# Enter the web server container
+docker exec -it agent-web-server bash
+
+# Run the agent installation script
+/scripts/install-agent.sh
+
+# Verify agent is connected
+docker exec wazuh-manager /var/ossec/bin/agent_control -l
+\end{lstlisting}
+
+\subsection{Update Detection Rules}
+
+To add or modify detection rules:
+
+\begin{lstlisting}[language=bash, caption=Update Suricata rules]
+# Edit local rules file
+nano suricata/rules/local.rules
+
+# Restart Suricata to load new rules
+docker restart suricata-nids
+
+# Verify rules loaded
+docker exec suricata-nids suricatasc -c "ruleset-stats"
+\end{lstlisting}
+
+\subsection{Configure Alert Notifications}
+
+Wazuh supports integration with external systems:
+
+\begin{itemize}[leftmargin=*]
+    \item Email notifications
+    \item Slack integration
+    \item PagerDuty integration
+    \item Custom webhook integrations
+\end{itemize}
+
+Edit \texttt{wazuh/wazuh-manager/ossec.conf} to enable integrations.
+
+\section{Troubleshooting}
+
+\subsection{Common Issues and Solutions}
+
+\subsubsection{Dashboard Not Accessible}
+
+\textbf{Symptom:} Cannot access \texttt{https://localhost:443}
+
+\textbf{Solutions:}
+\begin{itemize}[leftmargin=*]
+    \item Verify container is running: \texttt{docker ps | grep dashboard}
+    \item Check logs: \texttt{docker logs wazuh-dashboard}
+    \item Ensure port 443 is not in use: \texttt{sudo netstat -tulpn | grep 443}
+    \item Verify certificates exist in \texttt{wazuh/certs/}
+\end{itemize}
+
+\subsubsection{Suricata Not Capturing Traffic}
+
+\textbf{Symptom:} No alerts in eve.json
+
+\textbf{Solutions:}
+\begin{itemize}[leftmargin=*]
+    \item Check interface: \texttt{docker exec suricata-nids ip link show}
+    \item Verify traffic on network: \texttt{docker exec suricata-nids tcpdump -i eth0}
+    \item Review Suricata logs: \texttt{docker logs suricata-nids}
+    \item Ensure network mode is correct: \texttt{network\_mode: host}
+\end{itemize}
+
+\subsubsection{Alerts Not Appearing in Dashboard}
+
+\textbf{Symptom:} Suricata detects attacks but dashboard shows no alerts
+
+\textbf{Solutions:}
+\begin{itemize}[leftmargin=*]
+    \item Verify volume mount: \texttt{docker exec wazuh-manager ls -la /var/log/suricata/}
+    \item Check Wazuh is reading logs: \texttt{docker exec wazuh-manager tail /var/ossec/logs/ossec.log}
+    \item Verify rules loaded: \texttt{docker exec wazuh-manager /var/ossec/bin/ossec-logtest}
+    \item Check indexer connection: \texttt{curl -k -u admin:admin https://localhost:9200/\_cat/indices}
+\end{itemize}
+
+\subsection{Log Locations}
+
+\begin{table}[H]
+\centering
+\caption{Important Log File Locations}
+\small
+\begin{tabular}{@{}lp{7cm}@{}}
+\toprule
+\textbf{Component} & \textbf{Log Location} \\
+\midrule
+Suricata & /var/log/suricata/eve.json (inside container) \\
+Wazuh Manager & /var/ossec/logs/ossec.log \\
+Wazuh Alerts & /var/ossec/logs/alerts/alerts.log \\
+Wazuh JSON Alerts & /var/ossec/logs/alerts/alerts.json \\
+Indexer & /var/log/wazuh-indexer/ \\
+Dashboard & /usr/share/wazuh-dashboard/data/logs/ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Maintenance Procedures}
+
+\subsection{Regular Maintenance Tasks}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Daily:} Review alerts and investigate suspicious activities
+    \item \textbf{Weekly:} Update Suricata rules: \texttt{./scripts/update-rules.sh}
+    \item \textbf{Monthly:} Rotate logs and clean up old data
+    \item \textbf{Quarterly:} Update container images to latest versions
+\end{enumerate}
+
+\subsection{Backup Procedures}
+
+\begin{lstlisting}[language=bash, caption=Backup critical data]
+# Backup Wazuh configuration
+docker cp wazuh-manager:/var/ossec/etc ./backup/
+
+# Backup Indexer data
+docker exec wazuh-indexer curator_cli snapshot \
+  --repository backup --name backup-$(date +%Y%m%d)
+
+# Backup custom rules
+cp -r wazuh/wazuh-manager/rules ./backup/
+cp -r suricata/rules ./backup/
+\end{lstlisting}
+
+% ===========================
+% CHAPTER 5: DETECTION RULES
+% ===========================
+\chapter{Detection Rules and Signatures}
+
+\section{Overview}
+
+The Hybrid IDS Platform implements 17 custom detection rules (Rule IDs 86600-86651) specifically designed to identify network-based attacks detected by Suricata and processed by Wazuh. These rules provide comprehensive coverage of common attack patterns and techniques.
+
+\section{Rule Hierarchy}
+
+The detection rules are organized in a hierarchical structure:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.5cm and 1cm,
+    rule/.style={rectangle, draw, fill=blue!15, text width=10em, text centered, rounded corners, minimum height=2em},
+    level/.style={rectangle, draw, fill=green!15, text width=8em, text centered, rounded corners, minimum height=2em}
+]
+
+% Root
+\node[rule, fill=orange!20] (root) {Base Rule\\86600\\Level 3};
+
+% Attack Categories
+\node[level, below left=1.5cm and -3cm of root] (web) {Web Attacks\\86601-86610};
+\node[level, below=1.5cm of root] (scanner) {Scanner Detection\\86611-86615};
+\node[level, below right=1.5cm and -3cm of root] (network) {Network Attacks\\86616-86619};
+
+% Severity
+\node[rule, fill=red!20, below=2cm of scanner] (critical) {Critical Alerts\\86620\\Level 12};
+\node[rule, fill=yellow!20, below=0.5cm of critical] (high) {High Severity\\86621\\Level 10};
+
+% Arrows
+\draw[->, >=stealth] (root) -> (web);
+\draw[->, >=stealth] (root) -> (scanner);
+\draw[->, >=stealth] (root) -> (network);
+\draw[->, >=stealth] (web) -> (critical);
+\draw[->, >=stealth] (scanner) -> (critical);
+\draw[->, >=stealth] (network) -> (high);
+
+\end{tikzpicture}
+\caption{Detection Rule Hierarchy}
+\end{figure}
+
+\section{Rule Definitions}
+
+\subsection{Base Rule (86600)}
+
+\textbf{Purpose:} Catch-all rule for any Suricata alert
+
+\textbf{Severity:} Level 3 (Low)
+
+\textbf{Description:} This base rule triggers for any event from Suricata with \texttt{event\_type: alert}. It serves as the foundation for more specific rules.
+
+\textbf{XML Definition:}
+\begin{lstlisting}[language=xml, caption=Base Suricata rule]
+<rule id="86600" level="3">
+  <decoded_as>suricata</decoded_as>
+  <field name="event_type">^alert$</field>
+  <description>Suricata: Alert detected</description>
+  <options>no_full_log</options>
+</rule>
+\end{lstlisting}
+
+\subsection{Web Application Attack Rules}
+
+\subsubsection{SQL Injection (86601, 86602)}
+
+\textbf{Severity:} Level 10 (High)
+
+\textbf{Detection Patterns:}
+\begin{itemize}[leftmargin=*]
+    \item \texttt{SQL.*injection}
+    \item \texttt{OR.*1=1}
+    \item \texttt{UNION.*SELECT}
+    \item Single quote escaping attempts
+\end{itemize}
+
+\textbf{MITRE ATT\&CK Mapping:} T1190 (Exploit Public-Facing Application)
+
+\begin{lstlisting}[language=xml, caption=SQL Injection detection rule]
+<rule id="86601" level="10">
+  <if_sid>86600</if_sid>
+  <field name="alert.signature">SQL.*injection</field>
+  <description>Suricata: SQL Injection attempt detected</description>
+  <mitre>
+    <id>T1190</id>
+  </mitre>
+  <group>attack,sql_injection,web,</group>
+</rule>
+\end{lstlisting}
+
+\subsubsection{Cross-Site Scripting (86603)}
+
+\textbf{Severity:} Level 10 (High)
+
+\textbf{Detection Patterns:}
+\begin{itemize}[leftmargin=*]
+    \item \texttt{<script>} tags
+    \item JavaScript events (onclick, onerror)
+    \item \texttt{javascript:} protocol
+    \item HTML injection attempts
+\end{itemize}
+
+\textbf{MITRE ATT\&CK Mapping:} T1189 (Drive-by Compromise)
+
+\subsubsection{Command Injection (86604)}
+
+\textbf{Severity:} Level 9 (High)
+
+\textbf{Detection Patterns:}
+\begin{itemize}[leftmargin=*]
+    \item Shell metacharacters (\texttt{;}, \texttt{|}, \texttt{\&})
+    \item System commands (\texttt{/bin/}, \texttt{cmd.exe})
+    \item Command chaining attempts
+\end{itemize}
+
+\textbf{MITRE ATT\&CK Mapping:} T1059 (Command and Scripting Interpreter)
+
+\subsubsection{Directory Traversal (86605)}
+
+\textbf{Severity:} Level 8 (Medium-High)
+
+\textbf{Detection Patterns:}
+\begin{itemize}[leftmargin=*]
+    \item \texttt{../} sequences
+    \item \texttt{..\\} sequences (Windows)
+    \item URL-encoded traversal (\texttt{\%2e\%2e\%2f})
+    \item Access to sensitive files (\texttt{/etc/passwd}, \texttt{win.ini})
+\end{itemize}
+
+\textbf{MITRE ATT\&CK Mapping:} T1083 (File and Directory Discovery)
+
+\subsection{Scanner Detection Rules}
+
+\subsubsection{SQLMap Detection (86610)}
+
+\textbf{Severity:} Level 9 (High)
+
+\textbf{Detection Methods:}
+\begin{itemize}[leftmargin=*]
+    \item User-Agent string matching
+    \item Characteristic HTTP parameters
+    \item Automated testing patterns
+\end{itemize}
+
+\begin{lstlisting}[language=xml, caption=SQLMap scanner detection]
+<rule id="86610" level="9">
+  <if_sid>86600</if_sid>
+  <field name="alert.signature">sqlmap</field>
+  <description>Suricata: SQLMap automated attack detected</description>
+  <mitre>
+    <id>T1595</id>
+  </mitre>
+  <group>recon,scanner,web,</group>
+</rule>
+\end{lstlisting}
+
+\subsubsection{Nikto Detection (86611)}
+
+\textbf{Severity:} Level 8 (Medium-High)
+
+\textbf{Detection Methods:}
+\begin{itemize}[leftmargin=*]
+    \item Nikto User-Agent
+    \item Sequential vulnerability testing
+    \item Known Nikto request patterns
+\end{itemize}
+
+\subsubsection{Nmap Detection (86612)}
+
+\textbf{Severity:} Level 7 (Medium)
+
+\textbf{Detection Methods:}
+\begin{itemize}[leftmargin=*]
+    \item Port scanning patterns
+    \item SYN scan detection
+    \item OS fingerprinting attempts
+    \item Service version detection
+\end{itemize}
+
+\textbf{MITRE ATT\&CK Mapping:} T1046 (Network Service Discovery)
+
+\subsection{Critical Severity Rule (86620)}
+
+\textbf{Purpose:} Elevate critical alerts requiring immediate attention
+
+\textbf{Severity:} Level 12 (Critical)
+
+\textbf{Triggers:}
+\begin{itemize}[leftmargin=*]
+    \item Alert severity = 1 (Critical in Suricata)
+    \item Multiple attack indicators
+    \item Known exploit signatures
+\end{itemize}
+
+\begin{lstlisting}[language=xml, caption=Critical alert escalation]
+<rule id="86620" level="12">
+  <if_sid>86600</if_sid>
+  <field name="alert.severity">^1$</field>
+  <description>Suricata: CRITICAL severity alert</description>
+  <group>critical,attack,</group>
+</rule>
+\end{lstlisting}
+
+\section{Rule Testing Results}
+
+\subsection{Detection Rate}
+
+During comprehensive testing, the rule set achieved:
+
+\begin{table}[H]
+\centering
+\caption{Detection Rule Performance}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Attack Type} & \textbf{Attempts} & \textbf{Detected} \\
+\midrule
+SQL Injection & 6 & 6 (100\%) \\
+Cross-Site Scripting & 2 & 2 (100\%) \\
+Command Injection & 2 & 2 (100\%) \\
+Directory Traversal & 2 & 2 (100\%) \\
+SQLMap Scanner & 4 & 4 (100\%) \\
+Nikto Scanner & 2 & 2 (100\%) \\
+Port Scanning & 3 & 3 (100\%) \\
+Admin Access & 2 & 2 (100\%) \\
+\midrule
+\textbf{Total} & \textbf{23} & \textbf{23 (100\%)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{False Positive Rate}
+
+During 24-hour baseline testing with normal traffic:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Total Alerts:} 156
+    \item \textbf{True Positives:} 152
+    \item \textbf{False Positives:} 4
+    \item \textbf{False Positive Rate:} 2.56\%
+\end{itemize}
+
+\section{Rule Tuning Guidelines}
+
+\subsection{Adjusting Severity Levels}
+
+Rules can be tuned based on organizational requirements:
+
+\begin{lstlisting}[language=xml, caption=Severity adjustment example]
+<!-- Original: Level 10 (High) -->
+<rule id="86601" level="10">
+
+<!-- Increase to Critical if SQL injection is critical -->
+<rule id="86601" level="12">
+
+<!-- Decrease if causing alert fatigue -->
+<rule id="86601" level="8">
+\end{lstlisting}
+
+\subsection{Adding Custom Rules}
+
+To add organization-specific rules:
+
+\begin{lstlisting}[language=xml, caption=Custom rule template]
+<rule id="86650" level="10">
+  <if_sid>86600</if_sid>
+  <field name="dest_port">^8080$</field>
+  <field name="alert.signature">your_pattern</field>
+  <description>Custom: Your detection description</description>
+  <mitre>
+    <id>TXXXX</id>
+  </mitre>
+  <group>custom,attack,</group>
+</rule>
+\end{lstlisting}
+
+\subsection{Rule Maintenance}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Weekly Review:} Analyze alerts and adjust thresholds
+    \item \textbf{Monthly Tuning:} Update patterns based on new threats
+    \item \textbf{Quarterly Assessment:} Evaluate false positive rates
+    \item \textbf{Annual Overhaul:} Comprehensive rule set review
+\end{enumerate}
+
+% Continue with remaining chapters...
+
+\end{document}

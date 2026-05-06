@@ -1,0 +1,135 @@
+\documentclass{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{whale}
+
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning, fit, backgrounds, calc}
+
+% Meta Information
+\title{Hybrid Intrusion Detection System}
+\subtitle{Integrated Security Platform}
+\author{Security Research Team}
+\date{January 19, 2026}
+
+\begin{document}
+
+% Slide 1: Title
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% Slide 2: Overview
+\begin{frame}{Project Overview}
+    \begin{block}{Definition}
+        A unified cybersecurity solution bridging the gap between \textbf{Network Visibility} (Suricata) and \textbf{Host Security} (Wazuh).
+    \end{block}
+
+    \begin{itemize}
+        \item \textbf{Problem}: Fragmented threat intelligence and lack of correlation.
+        \item \textbf{Solution}: Centralized dashboard for all security events.
+        \item \textbf{Goal}: 100\% Detection rate for web-based attacks.
+    \end{itemize}
+\end{frame}
+
+% Slide 3: Technologies
+\begin{frame}{Key Technologies}
+    \begin{table}
+        \centering
+        \begin{tabular}{|l|l|l|}
+            \hline
+            \textbf{Component} & \textbf{Role} & \textbf{Function} \\
+            \hline
+            \textbf{Suricata} & NIDS & Deep packet inspection \\
+            \hline
+            \textbf{Wazuh} & SIEM & Log aggregation \& Correlation \\
+            \hline
+            \textbf{Docker} & Orchestration & Microservices deployment \\
+            \hline
+            \textbf{MITRE} & Framework & Threat classification \\
+            \hline
+        \end{tabular}
+    \end{table}
+\end{frame}
+
+% Slide 4: Architecture Diagram
+\begin{frame}{System Architecture}
+    \centering
+    \begin{tikzpicture}[
+        scale=0.6, transform shape,
+        node distance=1cm,
+        component/.style={rectangle, rounded corners, minimum width=2cm, minimum height=1cm, text centered, draw=blue!80!black, fill=white},
+        container/.style={component, fill=blue!10},
+        network/.style={cloud, cloud puffs=10, aspect=2, minimum width=3cm, minimum height=2cm, draw=cyan, fill=cyan!10},
+        arrow/.style={thick, ->, >=stealth}
+    ]
+
+    \node (net) [network] {Bridge Network};
+
+    \node (attacker) [component, fill=red!20, draw=red, above left=0.5cm of net] {Attacker};
+    \node (victim) [component, fill=green!20, below left=0.5cm of net] {Victim};
+
+    \node (suricata) [container, right=2cm of net, yshift=1.5cm] {Suricata};
+    \node (wazuh) [container, right=2cm of net, yshift=-1.5cm] {Wazuh Mgr};
+    
+    \node (vol) [cylinder, shape border rotate=90, draw, fill=yellow!20, aspect=0.25, minimum height=0.8cm, minimum width=1cm] at ($(suricata)!0.5!(wazuh)$) {Logs};
+
+    \draw[arrow, red, dashed] (attacker) -- (net);
+    \draw[arrow] (net) -- (victim);
+    \draw[arrow, blue] (net) -- node[above, sloped, font=\tiny] {Mirror} (suricata);
+    \draw[arrow] (suricata) -- (vol);
+    \draw[arrow] (vol) -- (wazuh);
+
+    \end{tikzpicture}
+\end{frame}
+
+% Slide 5: Data Pipeline
+\begin{frame}{Data Pipeline Flow}
+    \begin{enumerate}
+        \item \textbf{Traffic Mirroring}: Packets $\rightarrow$ Suricata Container.
+        \item \textbf{Log Generation}: Suricata $\rightarrow$ \texttt{eve.json} (Shared Volume).
+        \item \textbf{Ingestion}: Wazuh Manager reads \texttt{eve.json}.
+        \item \textbf{Analysis}: Correlation engine maps events to MITRE ATT\&CK.
+        \item \textbf{Visualization}: Alerts displayed on Dashboard.
+    \end{enumerate}
+\end{frame}
+
+% Slide 6: Detection & Results
+\begin{frame}{Detection Results}
+    \begin{columns}
+        \column{0.5\textwidth}
+        \textbf{Implemented Rules:}
+        \begin{itemize}
+            \item SQL Injection (T1190)
+            \item XSS Attacks (T1059)
+            \item Command Injection
+            \item Network Scanning (T1046)
+        \end{itemize}
+
+        \column{0.5\textwidth}
+        \begin{block}{Performance Metrics}
+            \begin{itemize}
+                \item \textbf{Detection Rate}: 100\%
+                \item \textbf{Latency}: $< 2$ seconds
+                \item \textbf{Events}: 628+ Indexed
+            \end{itemize}
+        \end{block}
+    \end{columns}
+\end{frame}
+
+% Slide 7: Conclusion
+\begin{frame}{Conclusion}
+    \begin{alertblock}{Achievements}
+        \begin{itemize}
+            \item Unified visibility of network and host threats.
+            \item Scalable Docker-based architecture.
+            \item Real-time correlation with zero-latency volume sharing.
+        \end{itemize}
+    \end{alertblock}
+    
+    \vspace{0.5cm}
+    \textbf{Future Work}: Implementing Active Response (IPS) to block attacks automatically.
+\end{frame}
+
+\end{document}

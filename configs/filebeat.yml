@@ -1,0 +1,11 @@
+output:
+filebeat.inputs:
+  - type: log
+    enabled: true
+    paths:
+      - /suricata/logs/eve.json
+    json.keys_under_root: true
+    json.add_error_key: true
+
+output.logstash:
+  hosts: ["logstash:5044"]

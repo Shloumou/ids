@@ -1,0 +1,8 @@
+pipeline:
+  - id: suricata_pipeline
+    path.config: "/usr/share/logstash/pipeline/suricata.conf"
+    queue.type: "persisted"
+  
+  - id: wazuh_pipeline
+    path.config: "/usr/share/logstash/pipeline/wazuh.conf"
+    queue.type: "persisted"

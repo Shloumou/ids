@@ -1,0 +1,174 @@
+\chapter{Introduction}
+
+\section{Project Overview}
+
+The Hybrid Intrusion Detection System (IDS) Platform represents a comprehensive approach to modern cybersecurity monitoring by integrating network-level and host-level threat detection capabilities. In today's complex threat landscape, organizations require visibility into both network traffic patterns and host-based security events to effectively detect, analyze, and respond to security incidents.
+
+This project implements a production-ready security monitoring solution that combines:
+\begin{itemize}
+    \item \textbf{Suricata} -- A high-performance Network Intrusion Detection System (NIDS) that analyzes network traffic in real-time
+    \item \textbf{Wazuh} -- A comprehensive Security Information and Event Management (SIEM) platform that aggregates, correlates, and analyzes security events
+    \item \textbf{Containerized Architecture} -- Docker-based deployment ensuring portability, scalability, and ease of management
+    \item \textbf{Integrated Dashboard} -- Unified web interface for security event visualization and threat analysis
+\end{itemize}
+
+\section{Motivation and Problem Statement}
+
+\subsection{Security Challenges}
+
+Modern IT infrastructures face increasingly sophisticated cyber threats that exploit vulnerabilities at multiple layers:
+
+\begin{enumerate}
+    \item \textbf{Network-Level Attacks}: Port scanning, DDoS attacks, man-in-the-middle attacks, and exploitation of network protocols
+    \item \textbf{Application-Level Attacks}: SQL injection, cross-site scripting (XSS), command injection, and other OWASP Top 10 vulnerabilities
+    \item \textbf{Host-Level Threats}: Unauthorized access, privilege escalation, malware execution, and configuration changes
+    \item \textbf{Insider Threats}: Malicious or negligent actions by authorized users
+\end{enumerate}
+
+\subsection{Limitations of Single-Layer Detection}
+
+Traditional security monitoring approaches that focus on a single detection layer have significant limitations:
+
+\begin{itemize}
+    \item \textbf{NIDS-Only Solutions}: Cannot detect host-level attacks, file modifications, or configuration changes
+    \item \textbf{HIDS-Only Solutions}: Limited visibility into network traffic patterns and distributed attacks
+    \item \textbf{Lack of Correlation}: Without centralized log aggregation, identifying multi-stage attacks becomes challenging
+    \item \textbf{Alert Fatigue}: Separate systems generate disconnected alerts, making threat prioritization difficult
+\end{itemize}
+
+\subsection{The Hybrid Approach}
+
+This platform addresses these limitations by implementing a hybrid detection strategy that provides:
+
+\begin{itemize}
+    \item \textbf{Multi-Layer Visibility}: Simultaneous monitoring of network traffic and host activities
+    \item \textbf{Centralized Correlation}: Unified event aggregation enabling cross-layer threat detection
+    \item \textbf{MITRE ATT\&CK Mapping}: Automatic classification of threats according to industry-standard frameworks
+    \item \textbf{Real-Time Alerting}: Immediate notification of security events with contextual information
+    \item \textbf{Compliance Support}: Built-in reporting for PCI-DSS, GDPR, HIPAA, and other regulatory requirements
+\end{itemize}
+
+\section{Project Objectives}
+
+The primary objectives of this project are:
+
+\subsection{Primary Objectives}
+\begin{enumerate}
+    \item \textbf{Design and Implement} a hybrid IDS architecture integrating Suricata and Wazuh
+    \item \textbf{Develop} comprehensive detection rules for common attack patterns
+    \item \textbf{Create} a containerized deployment using Docker for portability and scalability
+    \item \textbf{Establish} automated log forwarding and event correlation pipelines
+    \item \textbf{Validate} system effectiveness through comprehensive security testing
+\end{enumerate}
+
+\subsection{Technical Objectives}
+\begin{enumerate}
+    \item Achieve 100\% alert processing rate between Suricata and Wazuh
+    \item Maintain detection latency under 10 seconds
+    \item Develop custom rules covering major OWASP Top 10 vulnerabilities
+    \item Implement MITRE ATT\&CK framework mapping for threat intelligence
+    \item Create automated testing framework for continuous validation
+\end{enumerate}
+
+\subsection{Operational Objectives}
+\begin{enumerate}
+    \item Provide intuitive web-based dashboard for security operations
+    \item Enable search and filtering capabilities across all security events
+    \item Generate compliance reports for regulatory requirements
+    \item Document deployment procedures for reproducibility
+    \item Establish baseline performance metrics
+\end{enumerate}
+
+\section{Scope and Limitations}
+
+\subsection{Project Scope}
+
+This project encompasses:
+
+\begin{itemize}
+    \item Complete integration of Suricata NIDS with Wazuh SIEM
+    \item Docker-based containerized deployment architecture
+    \item Custom detection rules for 15+ attack types
+    \item Web-based dashboard for alert visualization
+    \item Automated testing infrastructure with Kali Linux and Metasploitable
+    \item Comprehensive documentation including deployment guides and API references
+\end{itemize}
+
+\subsection{Limitations and Constraints}
+
+The following limitations apply to this implementation:
+
+\begin{itemize}
+    \item \textbf{Scale}: Designed for small to medium enterprise networks (tested with 5 agents)
+    \item \textbf{Network Architecture}: Single-node deployment without high availability
+    \item \textbf{Threat Intelligence}: Uses open-source rule sets without commercial threat feeds
+    \item \textbf{Storage}: Local storage without distributed storage backend
+    \item \textbf{Performance}: Tested on development hardware, production optimization required
+\end{itemize}
+
+\section{Key Contributions}
+
+This project makes the following contributions to the field of intrusion detection:
+
+\begin{enumerate}
+    \item \textbf{Integrated Architecture}: Reference implementation for Suricata-Wazuh integration with complete configuration examples
+    
+    \item \textbf{Custom Detection Rules}: 17 purpose-built rules covering SQL injection, XSS, command injection, directory traversal, and scanner detection
+    
+    \item \textbf{Automated Testing Framework}: Reproducible test suite demonstrating attack detection across multiple vectors
+    
+    \item \textbf{Documentation}: Comprehensive guides covering deployment, configuration, testing, and troubleshooting
+    
+    \item \textbf{Open Source Implementation}: Fully documented, containerized solution deployable in any environment
+\end{enumerate}
+
+\section{Report Organization}
+
+The remainder of this report is organized as follows:
+
+\begin{description}
+    \item[Chapter 2 -- Architecture] Presents the system architecture, component design, network topology, and data flow diagrams
+    
+    \item[Chapter 3 -- Implementation] Details the implementation process including configuration files, integration steps, and deployment procedures
+    
+    \item[Chapter 4 -- Testing Methodology] Describes the testing approach, attack scenarios, and validation procedures
+    
+    \item[Chapter 5 -- Results and Analysis] Presents test results, performance metrics, and security effectiveness analysis
+    
+    \item[Chapter 6 -- Conclusion] Summarizes findings, discusses limitations, and proposes future enhancements
+    
+    \item[Appendices] Includes complete configuration files, code listings, and additional technical details
+\end{description}
+
+\section{Target Audience}
+
+This report is intended for:
+
+\begin{itemize}
+    \item Security architects designing intrusion detection systems
+    \item System administrators deploying security monitoring solutions
+    \item Security analysts evaluating SIEM platforms
+    \item Researchers studying intrusion detection methodologies
+    \item Students learning about practical security implementations
+\end{itemize}
+
+\section{Terminology and Conventions}
+
+\subsection{Key Terms}
+\begin{description}
+    \item[IDS] Intrusion Detection System
+    \item[NIDS] Network Intrusion Detection System
+    \item[HIDS] Host Intrusion Detection System
+    \item[SIEM] Security Information and Event Management
+    \item[MITRE ATT\&CK] A globally-accessible knowledge base of adversary tactics and techniques
+    \item[EVE JSON] Suricata's Extensible Event Format for structured logging
+    \item[Filebeat] Lightweight log shipper for forwarding logs
+\end{description}
+
+\subsection{Document Conventions}
+\begin{itemize}
+    \item Commands and code are shown in \texttt{monospace font}
+    \item File paths use Unix-style notation: \texttt{/path/to/file}
+    \item IP addresses follow the format: \texttt{192.168.x.x}
+    \item YAML and XML configurations use syntax highlighting
+\end{itemize}
